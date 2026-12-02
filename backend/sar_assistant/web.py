@@ -74,7 +74,9 @@ def _manifest_titles():
 def index():
     """React UI when built; otherwise the original single-file UI."""
     built = DIST / "index.html"
-    return FileResponse(built if built.exists() else STATIC / "index.html")
+    # no-cache so a rebuilt UI (new asset hashes) is picked up on refresh
+    return FileResponse(built if built.exists() else STATIC / "index.html",
+                        headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/legacy")

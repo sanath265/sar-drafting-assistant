@@ -33,7 +33,7 @@ Open http://127.0.0.1:8000. The header should read `LLM: groq / openai/gpt-oss-1
 
 ## 3. Compare the systems
 
-Open **Compare systems**, tick **Select all** (or any 2 to 4 systems) and click **Compare** on DEV-027 or DEV-026. The scorecard compares each draft with the answer key, and the columns below show the drafts side by side. Click **Answer key details** under a system to see exactly which facts, totals, open questions and conflicts it got. Look at:
+Open **Compare systems**, tick **Select all** (or any 2 to 4 systems) and click **Compare** on DEV-027 or DEV-026. Each row is one item and each column is one system, so like rows line up; a red "missing" or "not raised" cell shows what a system left out. Look at:
 
 - How many claims are not "supported", and why (the yellow issue text explains).
 - Whether B1 or B2 miss the conflict, the gap or the correct total that P keeps.

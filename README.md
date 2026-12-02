@@ -82,8 +82,10 @@ Indexes the 30 development cases (203 evidence chunks) into `.chroma/`. Gold ann
 
 Open **http://127.0.0.1:8000** (bound to localhost only).
 
+The case picker is in the header; the three pages are tabs under it (and have their own URLs: `#draft`, `#compare`, `#ask`).
+
 - **Draft & review**: pick a case and a system, click **Generate**, click a claim to highlight its evidence in the left panel, then Accept, Reject or edit it. Use the version menu, **Answer key** (evaluation-only comparison) and **Markdown/JSON** export.
-- **Compare systems**: tick 2 to 4 systems (or Select all) and click **Compare**. Missing drafts are generated first; existing drafts from the current model are reused unless you tick Regenerate.
+- **Compare systems** (full width): tick 2 to 4 systems (or Select all) and click **Compare**. One aligned grid shows a row per item (summary metrics, each required fact, each total, each open question and conflict, each forbidden statement, and the claims grouped by the evidence they cite) with a column per system; a red "missing" cell shows where a system has nothing for that row. Missing drafts are generated first; drafts from the current model are reused unless you tick Regenerate.
 - **Ask**: free-form questions answered from the selected case with citation checks.
 
 The previous single-file UI is still available at http://127.0.0.1:8000/legacy.

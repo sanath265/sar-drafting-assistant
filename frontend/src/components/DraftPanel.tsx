@@ -2,7 +2,7 @@
 import { Download, FileJson, FlaskConical, Loader2, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { Empty, IdChip, SectionLabel, StatusBadge } from "@/components/bits"
+import { Empty, IdChip, SectionLabel, StatusBadge, Timeline } from "@/components/bits"
 import { GoldPanel } from "@/components/GoldPanel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import type { Claim, Draft, GoldComparison, SavedDraft } from "@/lib/api"
+import type { Claim, Draft, GoldComparison, SavedDraft, TimelineEntry } from "@/lib/api"
 import { SECTION_TITLES, api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
@@ -19,9 +19,10 @@ interface Props {
   systems: Record<string, string>
   focus: string[]
   onFocus: (ids: string[]) => void
+  timeline: TimelineEntry[]
 }
 
-export function DraftPanel({ caseId, systems, focus, onFocus }: Props) {
+export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props) {
   const [system, setSystem] = useState("P")
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saved, setSaved] = useState<SavedDraft[]>([])
@@ -92,7 +93,7 @@ export function DraftPanel({ caseId, systems, focus, onFocus }: Props) {
       {!draft && <Empty>No draft open. Generate one or open a saved draft.</Empty>}
 
       {draft && (
-        <div className={cn("grid gap-4", showGold && "xl:grid-cols-[1fr_380px]")}>
+        <div className={cn("grid gap-4", showGold && "2xl:grid-cols-[1fr_400px]")}>
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -134,12 +135,19 @@ export function DraftPanel({ caseId, systems, focus, onFocus }: Props) {
             </CardContent>
           </Card>
           {showGold && (
-            <Card className="h-fit xl:sticky xl:top-4">
+            <Card className="h-fit">
               <CardHeader><CardTitle>Compare with answer key</CardTitle></CardHeader>
               <CardContent>{gold ? <GoldPanel cmp={gold} onFocus={onFocus} /> : <Loader2 className="animate-spin" />}</CardContent>
             </Card>
           )}
         </div>
+      )}
+
+      {timeline.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle>Transaction timeline</CardTitle><CardDescription>Every row with its status; greyed rows are excluded from totals.</CardDescription></CardHeader>
+          <CardContent><Timeline rows={timeline} /></CardContent>
+        </Card>
       )}
     </div>
   )
