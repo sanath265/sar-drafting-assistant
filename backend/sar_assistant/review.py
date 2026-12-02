@@ -72,7 +72,8 @@ def list_drafts(case_id: str) -> List[Dict]:
             if versions:
                 d = load(case_id, folder.name, versions[-1])
                 out.append({"draft_id": d.draft_id, "system": d.system, "versions": versions,
-                            "created_at": d.created_at, "status_counts": d.status_counts})
+                            "created_at": d.created_at, "status_counts": d.status_counts,
+                            "model": d.model})
     return out
 
 

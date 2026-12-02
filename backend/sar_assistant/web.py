@@ -14,13 +14,19 @@ from .cases import CaseError, case_evidence, list_case_dirs, load_case
 from .config import get_settings
 from . import export, review
 from .drafting import SYSTEMS, generate_draft
+from .evaluation import compare_with_gold, load_gold, score_draft
 from .gaps import detect_review_items
 from .llm import LLMError, is_configured
 from .rag import answer_question
 from .timeline import build_timeline
 
-app = FastAPI(title="SAR drafting assistant (local pilot)")
+from fastapi.staticfiles import StaticFiles
+
+app = FastAPI(title="SAR drafting assistant (local prototype)")
 STATIC = Path(__file__).parent / "static"
+DIST = STATIC / "dist"  # React build output (frontend/ -> npm run build)
+if (DIST / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 
 
 class DraftRequest(BaseModel):
@@ -45,6 +51,12 @@ class ReviewRequest(BaseModel):
     changes: List[Change] = Field(default_factory=list)
 
 
+class CompareRequest(BaseModel):
+    case_id: str
+    systems: List[str]
+    regenerate: bool = False
+
+
 class Ask(BaseModel):
     case_id: str
     question: str
@@ -60,6 +72,15 @@ def _manifest_titles():
 
 @app.get("/")
 def index():
+    """React UI when built; otherwise the original single-file UI."""
+    built = DIST / "index.html"
+    # no-cache so a rebuilt UI (new asset hashes) is picked up on refresh
+    return FileResponse(built if built.exists() else STATIC / "index.html",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/legacy")
+def legacy_index():
     return FileResponse(STATIC / "index.html")
 
 
@@ -177,3 +198,55 @@ def export_json(case_id: str, draft_id: str, version: Optional[int] = None):
         raise HTTPException(404, str(exc))
     return JSONResponse(export.to_json(draft), headers={
         "Content-Disposition": f'attachment; filename="{draft_id}-v{draft.version}.json"'})
+
+
+def _gold(case_id: str) -> dict:
+    try:
+        return load_gold(get_settings().dataset_dir, case_id)
+    except FileNotFoundError:
+        raise HTTPException(404, "No answer key for this case")
+
+
+@app.get("/api/drafts/{case_id}/{draft_id}/gold")
+def gold_compare(case_id: str, draft_id: str, version: Optional[int] = None):
+    """Evaluation-only view: compare a saved draft with the case's answer key."""
+    try:
+        draft = review.load(case_id, draft_id, version)
+    except review.ReviewError as exc:
+        raise HTTPException(404, str(exc))
+    gold = _gold(case_id)
+    return {"comparison": compare_with_gold(draft, gold), "score": score_draft(draft, gold)}
+
+
+@app.post("/api/compare")
+def compare(body: CompareRequest):
+    """Compare systems on one case. Reuses each system's latest saved draft unless
+    `regenerate` is set, so repeated comparisons cost no extra LLM calls."""
+    systems = list(dict.fromkeys(body.systems))
+    if not 2 <= len(systems) <= 4 or any(s not in SYSTEMS for s in systems):
+        raise HTTPException(400, "Choose 2 to 4 of: " + ", ".join(SYSTEMS))
+    if not re.fullmatch(r"[A-Z]+-\d{3}", body.case_id):
+        raise HTTPException(404, "Unknown case")
+    gold = _gold(body.case_id)
+    saved = review.list_drafts(body.case_id)
+    settings = get_settings()
+    current_model = f"{settings.llm_provider}:{settings.llm_model}"
+    results, errors = [], {}
+    for system in systems:
+        # Reuse only drafts made by the model configured now (B0 uses no model).
+        existing = next((d for d in saved if d["system"] == system
+                         and (system == "B0" or d.get("model") == current_model)), None)
+        try:
+            if existing and not body.regenerate:
+                draft, source = review.load(body.case_id, existing["draft_id"]), "reused"
+            else:
+                draft, source = review.save(generate_draft(body.case_id, system)), "generated"
+        except (LLMError, ValueError, CaseError) as exc:
+            errors[system] = str(exc)
+            continue
+        data = draft.as_dict()
+        data["versions"] = review.list_versions(body.case_id, draft.draft_id)
+        results.append({"system": system, "source": source, "draft": data,
+                        "score": score_draft(draft, gold),
+                        "comparison": compare_with_gold(draft, gold)})
+    return {"case_id": body.case_id, "results": results, "errors": errors}

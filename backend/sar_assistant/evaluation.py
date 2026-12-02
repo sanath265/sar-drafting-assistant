@@ -8,6 +8,7 @@ numbers as automated screening results.
 import json
 import re
 from pathlib import Path
+from decimal import Decimal
 from statistics import mean
 from typing import Dict, List, Optional, Set
 
@@ -142,3 +143,68 @@ def summarize(rows: List[Dict]) -> Dict[str, Dict]:
             "llm_calls": sum(r["llm_calls"] for r in rs),
         }
     return out
+
+
+def compare_with_gold(draft: Draft, gold: dict) -> Dict:
+    """Item-by-item comparison of one draft with its answer key, for display.
+
+    Evaluation only: the answer key never feeds drafting or retrieval.
+    """
+    claims = [c for c in draft.claims if c.claim_type not in NON_MATERIAL and c.review != "rejected"]
+    factual = [c for c in claims if c.claim_type not in FLAG_TYPES]
+    cited = set(i for c in claims for i in c.evidence_ids)
+
+    facts = []
+    for f in gold.get("required_facts", []):
+        need = set(f["evidence_ids"])
+        supporting = [c.claim_id for c in claims if need & set(c.evidence_ids)]
+        facts.append({"id": f["id"], "statement": f["statement"], "evidence_ids": f["evidence_ids"],
+                      "found": need <= cited, "missing_ids": sorted(need - cited),
+                      "claim_ids": supporting})
+
+    draft_totals = {(a["currency"], a["direction"]): a for a in draft.calculations}
+    totals = []
+    for a in gold.get("expected_aggregates", []):
+        mine = draft_totals.get((a["currency"], a["direction"]))
+        stated = [c.claim_id for c in factual
+                  if (a["currency"], Decimal(a["amount"])) in {(cur, amt) for cur, amt in _amounts(c.text)}]
+        totals.append({"currency": a["currency"], "direction": a["direction"],
+                       "expected": a["amount"], "computed": mine["amount"] if mine else None,
+                       "match": bool(mine and mine["amount"] == a["amount"]
+                                     and mine["transaction_ids"] == a["transaction_ids"]),
+                       "stated_in_claims": stated})
+
+    def matches(kind_types, gold_items, text_key):
+        preds = [c for c in claims if c.claim_type in kind_types]
+        used, out = set(), []
+        for g in gold_items:
+            hit = next((c for c in preds if c.claim_id not in used
+                        and set(c.evidence_ids) & set(g["evidence_ids"])), None)
+            if hit:
+                used.add(hit.claim_id)
+            out.append({"id": g["id"], "text": g[text_key], "evidence_ids": g["evidence_ids"],
+                        "found": bool(hit), "claim_id": hit.claim_id if hit else None})
+        extra = [{"claim_id": c.claim_id, "text": c.text} for c in preds if c.claim_id not in used]
+        return out, extra
+
+    gaps, extra_gaps = matches({"gap"}, gold.get("information_gaps", []), "question")
+    conflicts, extra_conflicts = matches({"contradiction"}, gold.get("conflicts_or_corrections", []),
+                                         "description")
+    forbidden = []
+    for bad in gold.get("unsupported_inferences", []):
+        bw = _words(bad)
+        hits = [c.claim_id for c in factual
+                if bw and len(bw & _words(c.text)) / len(bw | _words(c.text)) >= 0.6]
+        forbidden.append({"statement": bad, "violated": bool(hits), "claim_ids": hits})
+
+    return {
+        "case_id": draft.case_id, "system": draft.system, "draft_id": draft.draft_id,
+        "version": draft.version, "annotation_status": gold.get("annotation_status", ""),
+        "required_facts": facts, "totals": totals,
+        "open_questions": gaps, "extra_open_questions": extra_gaps,
+        "conflicts": conflicts, "extra_conflicts": extra_conflicts,
+        "forbidden_statements": forbidden,
+        "note": "Evaluation only. The answer key is never used for drafting or retrieval. "
+                "Fact coverage checks cited evidence IDs, not wording; forbidden statements use "
+                "a word-overlap screen.",
+    }
