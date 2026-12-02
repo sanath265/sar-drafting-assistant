@@ -29,7 +29,7 @@ if __name__ == "__main__":
         except httpx.HTTPError as exc:
             print(f"Could not list models: {exc.__class__.__name__}")
     try:
-        reply = complete(s, "Reply with exactly: OK", "Say OK.", max_tokens=5)
+        reply = complete(s, "Reply with exactly: OK", "Say OK.", max_tokens=300)
         print("Test call reply:", reply)
     except LLMError as exc:
         raise SystemExit(f"Test call failed: {exc}")
