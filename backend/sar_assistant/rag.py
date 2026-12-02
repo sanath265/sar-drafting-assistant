@@ -13,7 +13,9 @@ from typing import List, Optional
 
 from . import DRAFT_LABEL
 from .calculations import compute_totals
-from .cases import CaseError, load_case
+from .cases import CaseError, case_evidence, load_case
+from .packet import Packet
+from .timeline import build_timeline
 from .config import Settings, get_settings
 from .index import Hit, retrieve
 from .llm import LLMError, complete, is_configured
@@ -51,12 +53,12 @@ class Answer:
         return asdict(self)
 
 
-def build_packet(calc_lines: List[str], hits: List[Hit]) -> str:
-    lines = ["COMPUTED TOTALS (deterministic):"]
-    lines += [f"- {c}" for c in calc_lines] or ["- none"]
-    lines.append("\nRETRIEVED CASE EVIDENCE:")
-    lines += [f"- [{h.source_id}] ({h.source_type}) {h.text}" for h in hits]
-    return "\n".join(lines)
+def build_rag_packet(case, hits: List[Hit], calcs) -> Packet:
+    """Retrieved evidence plus deterministic totals, in the shared packet format."""
+    by_id = {e.source_id: e for e in case_evidence(case)}
+    chosen = [by_id[h.source_id] for h in hits if h.source_id in by_id]
+    return Packet(case.case_id, chosen, calcs, [], build_timeline(case),
+                  retrieval={"mode": "dense", "top_k": len(hits)})
 
 
 def check_citations(text: str, allowed: set):
@@ -79,6 +81,7 @@ def answer_question(case_id: str, question: str, top_k: Optional[int] = None,
     case = load_case(case_dir)
     calcs = compute_totals(case)
     hits = retrieve(case.case_id, question, top_k=top_k, settings=settings)
+    packet = build_rag_packet(case, hits, calcs)
 
     result = Answer(
         case_id=case.case_id, question=question, answer=None,
@@ -91,8 +94,7 @@ def answer_question(case_id: str, question: str, top_k: Optional[int] = None,
                         "Fill in .env to enable generated answers.")
         return result
 
-    packet = build_packet([c.describe() for c in calcs], hits)
-    user = (f"Case {case.case_id}.\n\nEVIDENCE PACKET\n{packet}\n\n"
+    user = (f"TASK: answer\nCase {case.case_id}.\n\nEVIDENCE PACKET\n{packet.render()}\n\n"
             f"QUESTION: {question}")
     started = time.perf_counter()
     try:

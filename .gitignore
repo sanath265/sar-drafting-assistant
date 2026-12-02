@@ -16,3 +16,6 @@ evaluation/runs/
 
 # Local vector index
 .chroma/
+
+# Saved review drafts (synthetic, regenerable)
+data/drafts/

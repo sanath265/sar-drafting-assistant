@@ -2,7 +2,7 @@
 
 BITS Pilani WILP final-semester project to build a local assistant for drafting evidence-grounded, human-reviewed narratives from synthetic case records.
 
-The development dataset is ready to use. A local retrieval pilot (Chroma vector index, case-scoped retrieval, cited LLM answers and a small web UI) runs on the workstation: see [Local setup](docs/LOCAL_SETUP.md).
+The development dataset is ready to use. The local prototype is implemented: case-scoped retrieval (Chroma), deterministic timeline and totals, gap and conflict detection, four drafting systems (B0, B1, B2, P), claim validation with repair, a reviewer UI with versioning and export, and an evaluation runner. It runs offline with a mock LLM until an API key is added. See [Local setup](docs/LOCAL_SETUP.md) and [Implementation map](docs/IMPLEMENTATION.md).
 
 - [Synthetic development dataset and local rebuild instructions](data/synthetic/v0.1/README.md)
 - [Full project plan](docs/PROJECT_PLAN.md)

@@ -3,70 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAR drafting assistant — local pilot</title>
+<title>SAR drafting assistant — local prototype</title>
 <style>
   :root { --bg:#f7f7f5; --panel:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e2e2dc;
           --accent:#2f5d8a; --warn:#9a5b00; --bad:#a1262b; --ok:#2e6b3a; }
   * { box-sizing: border-box; }
   body { margin:0; font:15px/1.5 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
-           display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header { padding:12px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
   header h1 { font-size:17px; margin:0; }
   .banner { font-size:13px; color:var(--warn); }
-  main { display:grid; grid-template-columns: minmax(280px, 380px) 1fr; gap:20px; padding:20px 24px; }
-  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; }
-  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 10px; }
+  .tabs { display:flex; gap:4px; margin-left:auto; }
+  .tab { background:none; color:var(--accent); border:1px solid var(--line); }
+  .tab.on { background:var(--accent); color:#fff; }
+  main { display:grid; grid-template-columns: minmax(300px, 400px) 1fr; gap:20px; padding:20px 24px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 10px; }
+  h3 { font-size:14px; margin:14px 0 6px; }
   select, textarea, button, input { font:inherit; }
-  select, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  textarea { min-height:70px; resize:vertical; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; cursor:pointer; }
+  select, textarea, input[type=text] { width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  textarea { min-height:60px; resize:vertical; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--accent); border:1px solid var(--line); }
   button:disabled { opacity:.5; cursor:default; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-  .chip { background:#eef2f6; color:var(--accent); border:1px solid #d6e0ea; padding:3px 8px;
-          border-radius:12px; font-size:13px; cursor:pointer; }
-  .ev { border-top:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .chip { background:#eef2f6; color:var(--accent); border:1px solid #d6e0ea; padding:3px 8px; border-radius:12px; font-size:13px; cursor:pointer; }
+  .ev { border-top:1px solid var(--line); padding:7px 0; font-size:14px; }
   .ev:first-child { border-top:0; }
-  .id { font-family: ui-monospace, Menlo, monospace; font-size:12px; background:#f0f0ec;
-        padding:1px 6px; border-radius:4px; margin-right:6px; }
+  .id { font-family: ui-monospace, Menlo, monospace; font-size:12px; background:#f0f0ec; padding:1px 6px; border-radius:4px; margin-right:6px; }
   .meta { color:var(--muted); font-size:12px; }
-  .answer { white-space:pre-wrap; font-size:15px; }
-  .flag { font-size:13px; margin-top:8px; }
-  .flag.bad { color:var(--bad); } .flag.ok { color:var(--ok); } .flag.warn { color:var(--warn); }
-  .row { display:flex; gap:10px; align-items:center; margin-top:8px; }
+  .answer { white-space:pre-wrap; }
+  .flag { font-size:13px; margin-top:6px; }
+  .bad { color:var(--bad); } .ok { color:var(--ok); } .warn { color:var(--warn); }
+  .row { display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap; }
   .hl { background:#fff4c2; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .badge { font-size:11px; padding:1px 7px; border-radius:10px; border:1px solid; white-space:nowrap; }
+  .s-supported { color:var(--ok); } .s-needs_review, .s-partially_supported { color:var(--warn); }
+  .s-unsupported, .s-contradicted { color:var(--bad); }
+  .claim { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:6px 0; cursor:pointer; }
+  .claim.sel { border-color:var(--accent); box-shadow:0 0 0 2px #d6e0ea; }
+  .claim.rejected { opacity:.55; text-decoration:line-through; }
+  .hidden { display:none; }
   @media (max-width: 900px) { main, .grid2 { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Explainable SAR drafting assistant — local retrieval pilot</h1>
+  <h1>Explainable SAR drafting assistant</h1>
   <span class="banner">Synthetic data only. Human-review draft — not a filing or determination of wrongdoing.</span>
   <span class="meta" id="status"></span>
+  <div class="tabs"><button class="tab on" data-tab="draft">Draft &amp; review</button><button class="tab" data-tab="ask">Ask</button></div>
 </header>
 <main>
-  <section>
-    <h2>Case</h2>
-    <select id="case"></select>
-    <div class="meta" id="stratum" style="margin-top:6px"></div>
-    <h2 style="margin-top:16px">Deterministic totals</h2>
-    <div id="calcs"></div>
-    <h2 style="margin-top:16px">All case evidence</h2>
-    <div id="allev"></div>
-  </section>
   <div>
     <section>
+      <h2>Case</h2>
+      <select id="case"></select>
+      <div class="meta" id="stratum" style="margin-top:6px"></div>
+    </section>
+    <section>
+      <h2>Deterministic totals</h2><div id="calcs"></div>
+      <h2 style="margin-top:14px">Gaps, conflicts and flags</h2><div id="items"></div>
+    </section>
+    <section><h2>Case evidence</h2><div id="allev"></div></section>
+  </div>
+
+  <div id="tab-draft">
+    <section>
+      <h2>Generate a draft</h2>
+      <div class="row">
+        <select id="system" style="width:auto"></select>
+        <button id="gen">Generate</button>
+        <select id="history" style="width:auto"><option value="">Saved drafts…</option></select>
+        <span class="meta" id="genbusy"></span>
+      </div>
+      <div id="draftmeta" class="meta" style="margin-top:8px"></div>
+    </section>
+    <section id="draftbox" class="hidden">
+      <div class="row" style="justify-content:space-between; margin-top:0">
+        <h2 style="margin:0">Draft claims</h2>
+        <div class="row" style="margin:0">
+          <select id="version" style="width:auto"></select>
+          <a id="exmd" class="meta" href="#">Export Markdown</a>
+          <a id="exjson" class="meta" href="#">Export JSON</a>
+        </div>
+      </div>
+      <div id="counts" class="meta"></div>
+      <div id="claims"></div>
+      <div id="editor" class="hidden" style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px">
+        <h2>Review claim <span id="edid"></span></h2>
+        <textarea id="edtext"></textarea>
+        <label class="meta">Evidence IDs (comma separated)<input id="edids" type="text"></label>
+        <label class="meta">Comment<input id="edcomment" type="text"></label>
+        <div id="edissues" class="flag warn"></div>
+        <div class="row">
+          <button data-dec="accepted">Accept</button>
+          <button class="ghost" data-dec="rejected">Reject</button>
+          <button class="ghost" data-dec="">Save edit</button>
+          <input id="reviewer" type="text" value="reviewer" style="width:140px" title="Reviewer name">
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Timeline (every row, with status)</h2>
+      <div id="timeline"></div>
+    </section>
+  </div>
+
+  <div id="tab-ask" class="hidden">
+    <section>
       <h2>Ask about this case</h2>
-      <textarea id="q" placeholder="e.g. Summarise the activity and what information is still missing."></textarea>
+      <textarea id="q" placeholder="e.g. What information is still missing?"></textarea>
       <div class="chips" id="presets"></div>
       <div class="row">
         <label class="meta">top-k <input id="k" type="number" min="1" max="20" value="6" style="width:60px"></label>
-        <button id="go">Retrieve and answer</button>
-        <span class="meta" id="busy"></span>
+        <button id="go">Retrieve and answer</button><span class="meta" id="busy"></span>
       </div>
     </section>
     <div class="grid2">
-      <section><h2>Draft answer</h2><div id="answer" class="meta">No question asked yet.</div></section>
+      <section><h2>Answer</h2><div id="answer" class="meta">No question asked yet.</div></section>
       <section><h2>Retrieved evidence (this case only)</h2><div id="hits" class="meta">—</div></section>
     </div>
   </div>
@@ -74,14 +132,14 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const PRESETS = [
-  "Summarise the transaction activity with totals.",
-  "Why was this case reviewed?",
-  "What information is missing or still open?",
-  "Do any sources contradict each other?",
-  "Who are the counterparties?"
-];
-let cases = [];
+const api = async (url, opts) => { const r = await fetch(url, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || r.statusText); return d; };
+const post = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const PRESETS = ["Summarise the transaction activity with totals.", "Why was this case reviewed?",
+  "What information is missing or still open?", "Do any sources contradict each other?", "Who are the counterparties?"];
+const SECTION_TITLES = { reason_for_review: "Documented reason for review", customer_profile: "Relevant customer profile",
+  chronological_activity: "Chronological activity", recorded_actions: "Observations and actions recorded in notes",
+  unresolved_information: "Unresolved information and conflicts", narrative: "Narrative" };
+let cases = [], draft = null, selected = null;
 
 function evRow(id, type, text, extra) {
   const d = el("div", "ev"); d.dataset.sid = id;
@@ -89,14 +147,15 @@ function evRow(id, type, text, extra) {
   if (type || extra) d.append(el("div", "meta", [type, extra].filter(Boolean).join(" · ")));
   return d;
 }
+const highlight = (ids) => document.querySelectorAll(".ev").forEach(n => n.classList.toggle("hl", ids.includes(n.dataset.sid)));
 
-async function loadStatus() {
-  const s = await (await fetch("/api/status")).json();
-  $("status").textContent = s.llm_configured ? `LLM: ${s.provider} / ${s.model}` : "LLM not configured — retrieval only";
-}
-
-async function loadCases() {
-  cases = await (await fetch("/api/cases")).json();
+async function init() {
+  const s = await api("/api/status");
+  $("status").textContent = s.llm_configured ? `LLM: ${s.provider} / ${s.model}` : "LLM not configured (template B0 and retrieval only)";
+  const systems = await api("/api/systems");
+  for (const [k, v] of Object.entries(systems)) { const o = el("option", null, `${k} — ${v}`); o.value = k; $("system").append(o); }
+  $("system").value = "P";
+  cases = await api("/api/cases");
   for (const c of cases) { const o = el("option", null, `${c.case_id} — ${c.title}`); o.value = c.case_id; $("case").append(o); }
   $("case").onchange = showCase; showCase();
 }
@@ -104,25 +163,103 @@ async function loadCases() {
 async function showCase() {
   const id = $("case").value; const meta = cases.find(c => c.case_id === id);
   $("stratum").textContent = meta ? `Stratum: ${meta.stratum.replaceAll("_", " ")}` : "";
-  const d = await (await fetch(`/api/cases/${encodeURIComponent(id)}`)).json();
+  const d = await api(`/api/cases/${encodeURIComponent(id)}`);
   $("calcs").replaceChildren(...(d.calculations.length ? d.calculations.map(c =>
-    evRow(c.calculation_id, null, `${c.direction === "in" ? "Incoming" : "Outgoing"} ${c.currency} ${Number(c.amount).toLocaleString(undefined,{minimumFractionDigits:2})} (${c.count} tx: ${c.transaction_ids.join(", ")})`)) : [el("div","meta","No completed activity.")]));
+    evRow(c.calculation_id, null, `${c.direction === "in" ? "Incoming" : "Outgoing"} ${c.currency} ${Number(c.amount).toLocaleString(undefined,{minimumFractionDigits:2})} (${c.transaction_ids.join(", ")})`)) : [el("div","meta","No completed activity.")]));
+  $("items").replaceChildren(...(d.review_items.length ? d.review_items.map(r => evRow(r.item_id, r.kind, r.question, r.evidence_ids.join(", "))) : [el("div","meta","None detected.")]));
   $("allev").replaceChildren(...d.evidence.map(e => evRow(e.source_id, e.source_type, e.text)));
+  renderTimeline(d.timeline);
+  draft = null; $("draftbox").classList.add("hidden"); $("draftmeta").textContent = "";
   $("answer").textContent = "No question asked yet."; $("answer").className = "meta"; $("hits").textContent = "—";
+  loadHistory();
 }
 
-function highlight(ids) {
-  document.querySelectorAll(".ev").forEach(n => n.classList.toggle("hl", ids.includes(n.dataset.sid)));
+function renderTimeline(rows) {
+  const t = el("table"); const h = el("tr");
+  ["#", "Source", "Date", "Dir", "Amount", "Counterparty", "Status", "In totals"].forEach(x => h.append(el("th", null, x)));
+  t.append(h);
+  for (const r of rows) {
+    const tr = el("tr");
+    [r.position, r.source_id, r.date + (r.order_uncertain ? " (order uncertain)" : ""), r.direction, `${r.currency} ${r.amount}`,
+     r.counterparty || "(missing)", r.status_label, r.in_totals ? "yes" : "no"].forEach(x => tr.append(el("td", null, String(x))));
+    t.append(tr);
+  }
+  $("timeline").replaceChildren(t);
 }
+
+async function loadHistory() {
+  const list = await api(`/api/drafts?case_id=${encodeURIComponent($("case").value)}`);
+  $("history").replaceChildren(el("option", null, list.length ? "Saved drafts…" : "No saved drafts"));
+  $("history").firstChild.value = "";
+  for (const d of list) { const o = el("option", null, `${d.system} · ${d.created_at.replace("T", " ")} · v${d.versions.at(-1)}`); o.value = d.draft_id; $("history").append(o); }
+}
+$("history").onchange = async () => { if ($("history").value) showDraft(await api(`/api/drafts/${$("case").value}/${$("history").value}`)); };
+
+async function generate() {
+  $("gen").disabled = true; $("genbusy").textContent = "Generating…";
+  try { const d = await post("/api/drafts", { case_id: $("case").value, system: $("system").value });
+        d.versions = [1]; showDraft(d); loadHistory(); }
+  catch (e) { $("draftmeta").className = "flag bad"; $("draftmeta").textContent = e.message; }
+  finally { $("gen").disabled = false; $("genbusy").textContent = ""; }
+}
+
+function showDraft(d) {
+  draft = d; selected = null; $("editor").classList.add("hidden");
+  $("draftbox").classList.remove("hidden");
+  $("draftmeta").className = "meta";
+  const notes = [`${d.system} · ${d.model || "no LLM"} · ${d.llm_calls} LLM call(s) · ${d.latency_s}s`];
+  if (d.repaired) notes.push("one repair pass applied");
+  if (d.fallback) notes.push("fell back to template");
+  if (d.omitted_evidence.length) notes.push(`not in packet: ${d.omitted_evidence.join(", ")}`);
+  $("draftmeta").textContent = notes.join(" · ") + (d.errors.length ? ` · ${d.errors.join(" ")}` : "");
+  $("version").replaceChildren(...(d.versions || [d.version]).map(v => { const o = el("option", null, `version ${v}`); o.value = v; return o; }));
+  $("version").value = d.version;
+  const base = `/api/drafts/${d.case_id}/${d.draft_id}`;
+  $("exmd").href = `${base}/export.md?version=${d.version}`; $("exjson").href = `${base}/export.json?version=${d.version}`;
+  $("counts").textContent = Object.entries(d.status_counts).filter(([, v]) => v).map(([k, v]) => `${k.replace("_", " ")}: ${v}`).join(" · ") + `  ·  ${d.label}`;
+  const box = $("claims"); box.replaceChildren();
+  let section = null;
+  for (const c of d.claims) {
+    if (c.section !== section) { section = c.section; box.append(el("h3", null, SECTION_TITLES[section] || section)); }
+    const div = el("div", `claim ${c.review === "rejected" ? "rejected" : ""}`);
+    const top = el("div", "row"); top.style.margin = "0";
+    top.append(el("span", "id", c.claim_id), el("span", `badge s-${c.status}`, c.status.replace("_", " ")), el("span", "meta", c.claim_type));
+    if (c.review !== "pending") top.append(el("span", "meta", `review: ${c.review}`));
+    div.append(top, el("div", null, c.text), el("div", "meta", c.evidence_ids.length ? `[${c.evidence_ids.join(", ")}]` : "[no citation]"));
+    if (c.issues.length) div.append(el("div", "flag warn", c.issues.join(" ")));
+    div.onclick = () => selectClaim(c, div);
+    box.append(div);
+  }
+}
+
+function selectClaim(c, div) {
+  selected = c; document.querySelectorAll(".claim").forEach(n => n.classList.remove("sel")); div.classList.add("sel");
+  highlight(c.evidence_ids);
+  $("editor").classList.remove("hidden"); $("edid").textContent = c.claim_id;
+  $("edtext").value = c.text; $("edids").value = c.evidence_ids.join(", "); $("edcomment").value = c.review_comment || "";
+  $("edissues").textContent = c.issues.join(" ");
+}
+
+async function review(decision) {
+  if (!selected || !draft) return;
+  const change = { claim_id: selected.claim_id, text: $("edtext").value,
+    evidence_ids: $("edids").value.split(",").map(s => s.trim()).filter(Boolean), comment: $("edcomment").value };
+  if (decision) change.decision = decision;
+  try {
+    const d = await post(`/api/drafts/${draft.case_id}/${draft.draft_id}/review`,
+      { base_version: draft.version, reviewer: $("reviewer").value || "reviewer", changes: [change] });
+    showDraft(d); loadHistory();
+  } catch (e) { $("edissues").textContent = e.message; }
+}
+document.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => review(b.dataset.dec));
+$("version").onchange = async () => showDraft(await api(`/api/drafts/${draft.case_id}/${draft.draft_id}?version=${$("version").value}`));
+$("gen").onclick = generate;
 
 async function ask() {
   const q = $("q").value.trim(); if (!q) return;
   $("go").disabled = true; $("busy").textContent = "Working…";
   try {
-    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ case_id: $("case").value, question: q, top_k: Number($("k").value) }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || r.statusText);
+    const d = await post("/api/ask", { case_id: $("case").value, question: q, top_k: Number($("k").value) });
     $("hits").className = "";
     $("hits").replaceChildren(...d.evidence.map(h => evRow(h.source_id, h.source_type, h.text, `distance ${h.distance}`)));
     const box = el("div");
@@ -130,22 +267,23 @@ async function ask() {
       box.append(el("div", "answer", d.answer));
       box.append(el("div", d.invalid_citations.length ? "flag bad" : "flag ok",
         d.invalid_citations.length ? `Citations not in the evidence packet: ${d.invalid_citations.join(", ")}` : `All ${d.cited_ids.length} cited IDs are in the evidence packet.`));
-      if (d.uncited_sentences) box.append(el("div", "flag warn", `${d.uncited_sentences} sentence(s) have no citation — review them.`));
+      if (d.uncited_sentences) box.append(el("div", "flag warn", `${d.uncited_sentences} sentence(s) have no citation.`));
       box.append(el("div", "meta", `${d.llm} · ${d.latency_s}s · ${d.label}`));
       highlight(d.cited_ids);
-    } else {
-      box.append(el("div", "flag warn", d.error || "No answer."));
-      highlight(d.evidence.map(e => e.source_id));
-    }
+    } else { box.append(el("div", "flag warn", d.error || "No answer.")); highlight(d.evidence.map(e => e.source_id)); }
     $("answer").className = ""; $("answer").replaceChildren(box);
-  } catch (e) {
-    $("answer").className = "flag bad"; $("answer").textContent = String(e.message || e);
-  } finally { $("go").disabled = false; $("busy").textContent = ""; }
+  } catch (e) { $("answer").className = "flag bad"; $("answer").textContent = e.message; }
+  finally { $("go").disabled = false; $("busy").textContent = ""; }
 }
-
 for (const p of PRESETS) { const c = el("span", "chip", p); c.onclick = () => { $("q").value = p; ask(); }; $("presets").append(c); }
 $("go").onclick = ask;
-loadStatus(); loadCases();
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  $("tab-draft").classList.toggle("hidden", t.dataset.tab !== "draft");
+  $("tab-ask").classList.toggle("hidden", t.dataset.tab !== "ask");
+});
+init();
 </script>
 </body>
 </html>

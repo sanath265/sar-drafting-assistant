@@ -1,0 +1,78 @@
+"""End-to-end with the offline mock LLM: generate, validate, repair, review, export."""
+import pytest
+
+from sar_assistant import export, review
+from sar_assistant.drafting import generate_draft
+from sar_assistant.llm import LLMError
+
+
+def test_b0_needs_no_llm(monkeypatch, index_dir):
+    monkeypatch.setenv("LLM_PROVIDER", "")
+    d = generate_draft("DEV-001", "B0")
+    assert d.llm_calls == 0 and d.claims and d.status_counts["unsupported"] == 0
+
+
+def test_llm_systems_refuse_without_provider(monkeypatch, index_dir):
+    monkeypatch.setenv("LLM_PROVIDER", "")
+    import sar_assistant.config as config
+    monkeypatch.setattr(config, "dotenv_values", lambda *_: {})
+    with pytest.raises(LLMError):
+        generate_draft("DEV-001", "P")
+
+
+@pytest.mark.parametrize("system", ["B1", "B2", "P"])
+def test_systems_run_with_mock(mock_llm, system):
+    d = generate_draft("DEV-027", system)
+    assert d.claims and not d.errors
+    assert all(i in d.packet_ids for c in d.claims for i in c.evidence_ids)
+
+
+def test_pipeline_repairs_injected_faults(mock_llm, monkeypatch):
+    monkeypatch.setenv("MOCK_LLM_FAULTS", "1")
+    d = generate_draft("DEV-001", "P")
+    pre = {c.status for c in d.pre_repair_claims}
+    assert {"unsupported", "contradicted"} <= pre
+    assert d.repaired and d.llm_calls == 2
+    assert all(c.status == "supported" for c in d.claims)
+    assert not any("launder" in c.text for c in d.claims)
+
+
+def test_malformed_output_falls_back_to_template(mock_llm, monkeypatch):
+    import sar_assistant.drafting as drafting
+    monkeypatch.setattr(drafting, "complete", lambda *a, **k: "not json at all")
+    d = generate_draft("DEV-001", "P")
+    assert d.fallback and d.llm_calls == 2 and d.claims
+
+
+def test_pipeline_keeps_gap_notes_in_long_case(mock_llm):
+    d = generate_draft("DEV-023", "P")
+    assert "NOTE003" in d.packet_ids
+    assert d.omitted_evidence  # some distractor notes were left out, and recorded
+
+
+def test_review_versioning_and_stale_decisions(mock_llm, drafts_dir):
+    d = review.save(generate_draft("DEV-001", "P"))
+    target = d.claims[2].claim_id
+    v2 = review.apply_review(d.case_id, d.draft_id, 1, [{"claim_id": target, "decision": "accepted"}])
+    assert v2.version == 2 and next(c for c in v2.claims if c.claim_id == target).review == "accepted"
+    v3 = review.apply_review(d.case_id, d.draft_id, 2,
+                             [{"claim_id": target, "text": "The customer laundered funds."}])
+    edited = next(c for c in v3.claims if c.claim_id == target)
+    assert edited.review == "edited" and edited.status == "unsupported"
+    assert review.list_versions(d.case_id, d.draft_id) == [1, 2, 3]
+    assert review.load(d.case_id, d.draft_id, 2).claims[2].text != edited.text  # history kept
+    with pytest.raises(review.ReviewError):
+        review.apply_review(d.case_id, d.draft_id, 2, [])  # stale base version
+
+
+def test_export_keeps_label_and_flags(mock_llm, drafts_dir):
+    d = review.save(generate_draft("DEV-021", "P"))
+    md = export.to_markdown(d)
+    assert md.count("Human-review draft") >= 2
+    assert "## Evidence appendix" in md and "TX002" in md
+    assert export.to_json(d)["label"].startswith("Human-review draft")
+
+
+def test_review_rejects_path_traversal(drafts_dir):
+    with pytest.raises(review.ReviewError):
+        review.load("..", "x")

@@ -1,6 +1,7 @@
 """Minimal provider adapter: one `complete(system, user)` call over HTTPS.
 
-Supported LLM_PROVIDER values: anthropic, openai, gemini, ollama (local).
+Supported LLM_PROVIDER values: anthropic, openai, gemini, ollama (local) and
+mock (offline extractive stand-in for testing; see mock_llm.py).
 The API key comes from the environment / .env and is never logged.
 """
 
@@ -14,6 +15,8 @@ class LLMError(RuntimeError):
 
 
 def is_configured(settings: Settings) -> bool:
+    if settings.llm_provider == "mock":
+        return True
     if settings.llm_provider == "ollama":
         return bool(settings.llm_model)
     return bool(settings.llm_provider and settings.llm_api_key and settings.llm_model)
@@ -23,6 +26,9 @@ def complete(settings: Settings, system: str, user: str, max_tokens: int = 900) 
     if not is_configured(settings):
         raise LLMError("LLM is not configured. Set LLM_PROVIDER and the matching API key in .env.")
     provider = settings.llm_provider
+    if provider == "mock":
+        from .mock_llm import respond
+        return respond(system, user)
     try:
         with httpx.Client(timeout=settings.llm_timeout) as client:
             if provider == "anthropic":

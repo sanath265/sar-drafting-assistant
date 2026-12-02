@@ -4,7 +4,7 @@
 Prepared: 29 October 2026 (v0.1). Revised: 29 October 2026 (v0.2 — scope sized to the semester, compute environment set, terminology decided, references extended).
 Revised 1 December 2026 (v0.3) for local development and demonstration.
 Working repository name: `sar-drafting-assistant`
-Status: starter development dataset available. Application implementation is planned.
+Status: development dataset available; local prototype implemented and tested offline with a mock LLM (see [IMPLEMENTATION.md](IMPLEMENTATION.md)). Real-model runs await an API key.
 
 ## 1. Executive summary
 
@@ -332,7 +332,7 @@ sar-drafting-assistant/
   scripts/                 # generation and reproducibility commands
 ```
 
-The repository currently includes the planning documents and the reproducible development dataset. The application and evaluation directories describe planned work.
+The repository includes the planning documents, the reproducible development dataset, the backend and review UI (`backend/`, a Python-served UI per D004), tests, scripts and the evaluation runner.
 
 Use a private GitHub repository by default. At the start of future work, inspect local changes and fetch remote changes. Update a clean branch with fast-forward only. Never overwrite unrelated work or force-push. Implement on a focused branch, run appropriate checks, commit with a meaningful message, and push the branch. Use a pull request for review before merging into main, then synchronize the local main branch. This is a session workflow, not continuous background syncing.
 
