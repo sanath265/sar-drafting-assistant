@@ -1,9 +1,10 @@
 # Explainable NLP Assistant for Suspicious Activity Report Drafting
 
-**BITS Pilani WILP final-semester project — proposed project plan, v0.2**
+**BITS Pilani WILP final-semester project — proposed project plan, v0.3**
 Prepared: 29 October 2026 (v0.1). Revised: 29 October 2026 (v0.2 — scope sized to the semester, compute environment set, terminology decided, references extended).
+Revised 1 December 2026 (v0.3) for local development and demonstration.
 Working repository name: `sar-drafting-assistant`
-Status: proposal for supervisor review; implementation has not started.
+Status: development dataset available; local prototype implemented and tested offline with a mock LLM (see [IMPLEMENTATION.md](IMPLEMENTATION.md)). Real-model runs await an API key.
 
 ## 1. Executive summary
 
@@ -23,7 +24,7 @@ The research question is whether this combination improves factual consistency, 
 | Domain          | Retail/small-business banking case narratives                                                                        | Supervisor's preferred banking use case                                                      |
 | Jurisdiction    | SAR used as the generic term; Indian STR treated as equivalent (decided, D006)                                        | —                                                                                            |
 | Data            | Entirely synthetic, English, CSV/JSON and plain-text notes                                                           | Any permitted additional dataset                                                             |
-| Compute         | BITS Pilani-provided compute environment; LLM via a provider API within a capped budget; local open-weight fallback   | Whether that environment allows outbound API calls, containers and a persistent web server   |
+| Compute         | Local workstation for development and demonstration (D013)                                                           | Available memory, model runtime and pilot performance                                         |
 | Review          | Two reviewers rate 8–10 held-out drafts on a short rubric                                                            | Reviewer availability; whether one is an AML/compliance professional                         |
 
 These are project design choices, not statements of BITS Pilani WILP requirements. Confirm academic deliverables before adapting this document into a formal synopsis.
@@ -112,9 +113,9 @@ flowchart TD
 
 **Suggested stack:** Python/FastAPI with typed schemas for the backend; PostgreSQL with a vector extension for records and retrieval; a small React/TypeScript frontend; pytest for backend checks and a browser test for the review workflow; Docker Compose for repeatable local setup. Pin compatible versions during implementation after checking official documentation. SQLite plus a local vector index is a fallback if database setup threatens the schedule.
 
-**Runtime environment:** the target is the BITS Pilani-provided compute environment. Confirm in week 1 that it allows outbound API calls to the chosen model provider, container use (otherwise use a plain virtual environment), and a persistent web server for the demonstration. If Node or Docker are unavailable there, the review interface falls back to a Python-served UI.
+**Runtime environment.** Run the application and demonstration on a local workstation. Keep the application server bound to loopback and store case data and retrieval state on the workstation. A Python virtual environment is sufficient for the dataset and backend development. A Python-served UI remains an option if Node or Docker is unavailable.
 
-Use one instruction-following LLM through a provider adapter. Select an affordable model after a development-set pilot, considering structured-output reliability, context limits, latency, and cost. A locally hosted open-weight model is the fallback if outbound API access is restricted. Model/provider selection and pricing remain unconfirmed. A single explicit pipeline is sufficient; a workflow framework is optional.
+Use one instruction-following LLM through a provider adapter. Start the development-set pilot with a local open-weight candidate and measure structured-output reliability, context limits, latency and memory. Model choice and any external model API use remain separate decisions. A single explicit pipeline is sufficient; a workflow framework is optional.
 
 Keep task orchestration synchronous initially. Add a background job only if generation time causes a demonstrated usability problem. Do not add Kubernetes or distributed queues to the MVP.
 
@@ -193,6 +194,8 @@ Unacceptable inference: “The customer laundered USD 7,500.” The records do n
 
 Target **60 independently authored scenario families**, with **30 development, 12 validation, and 18 held-out test cases**. These names describe prompt/retrieval development, not foundation-model training. If annotation capacity is insufficient, reduce to no fewer than **48 families (24/6/18)** before test-set freeze and report the limitation; the held-out test set stays at 18 either way.
 
+The [v0.1 dataset](../data/synthetic/v0.1/README.md) provides the 30 development cases with first-pass annotations. The annotations need human review before benchmark scoring. Validation and held-out cases are pending.
+
 Use six strata of 10 cases each, split 5/2/3 across development/validation/test (the 48-family floor uses 8 per stratum split 4/1/3):
 
 1. Repeated credits followed by outgoing transfers.
@@ -242,7 +245,7 @@ Ablations are optional and subject to budget and schedule: remove semantic valid
 | Retrieval recall@k         | Gold evidence items retrieved / gold evidence items required for the query                  | Tune on validation; report on test          |
 | Extraction quality         | Field-level precision/recall/F1 and normalized amount/date exact match                      | Report by field                             |
 | Reviewer-rated quality     | Rubric ratings (accuracy, completeness, coherence, neutrality, ease of verification) and residual errors on 8–10 held-out drafts | Exploratory; no time-saving claim |
-| Operational cost           | End-to-end median/p95 latency, tokens and cost per case                                     | Report measured hardware/provider settings  |
+| Operational cost           | End-to-end median/p95 latency, tokens and cost per case                                     | Report measured hardware and model settings  |
 
 Targets are proposed engineering goals, not achieved performance or academic pass criteria. Freeze them before final testing. Report macro case averages and pooled counts; macro averages prevent long cases dominating results. Mark undefined denominators as N/A and track empty outputs as failures for completeness. For zero expected gaps, report false positives separately rather than silently awarding perfect F1.
 
@@ -260,9 +263,9 @@ No separate usability or time-and-motion study is planned. Reviewer time may be 
 
 Unit checks cover decimal arithmetic, status filtering, date normalization, duplicate handling, source-span resolution, and gap rules. Integration checks cover import → evidence packet → draft → validation → review → export. End-to-end checks cover claim navigation, edit invalidation, and retained draft labels.
 
-Mandatory adversarial fixtures: an invented evidence ID; a citation to another case; a source that contradicts the draft; an embedded prompt instruction; a reversed transaction double-counted in totals; an ambiguous date; an unsupported crime assertion; empty retrieval; provider timeout; and malformed structured output.
+Mandatory adversarial fixtures: an invented evidence ID; a citation to another case; a source that contradicts the draft; an embedded prompt instruction; a reversed transaction double-counted in totals; an ambiguous date; an unsupported crime assertion; empty retrieval, model timeout and malformed structured output.
 
-Use synthetic data only, environment variables for secrets, safe rendering of note content, bounded retries, file-size limits, and case-level filtering. Logs store run metadata and necessary synthetic diagnostics without API keys. Deployment authentication is necessary if the demo becomes accessible beyond the student and supervisor; the default is single-user use on the provided environment. A failed provider call must not produce a success-looking draft.
+Use synthetic data only, environment variables for secrets, safe rendering of note content, bounded retries, file-size limits, and case-level filtering. Store run metadata and necessary synthetic diagnostics in local logs. The workstation demo uses one review session on loopback. Show model failures explicitly in the review interface.
 
 ## 16. Sixteen-week delivery schedule
 
@@ -293,19 +296,19 @@ If the available semester is shorter, remove B2, ablations and optional UI enhan
 
 Plan for roughly 180–205 hours over 16 weeks (about 11–13 hours/week, so week 16 must remain a buffer). Allocate about 20% to data/annotation, 35% to the backend pipeline, 12% to UI/integration, 15% to evaluation, and 18% to the report, demonstration and packaging. Start report notes weekly and begin writing chapters in week 10 so final writing does not depend on memory or on the last two weeks.
 
-Proposed optional model-spend ceiling: USD 50–100 for the semester, subject to the student's approval and current pricing. No paid resource is provisioned by this plan. Estimate cost from measured tokens per pilot case, number of conditions/repetitions, verifier calls and retries, then set a hard run budget. Start with 10 development cases before authorizing a larger batch. The prototype runs on the BITS Pilani-provided compute environment; no additional hosted compute is planned.
+Budget the evaluation around workstation capacity. Use 10 development cases to estimate memory, throughput, runtime and storage for the planned experiments. Record hardware, model settings, verifier calls and retries so the run can be reproduced.
 
 | Risk                                       | Mitigation / fallback                                                                      |
 |--------------------------------------------|--------------------------------------------------------------------------------------------|
 | No real dataset                            | Reproducible synthetic benchmark with explicit external-validity limitations               |
 | No domain expert                           | Secure access in week 1; otherwise use labelled proxy review                               |
-| Compute environment restrictions           | Confirm outbound API, container and web-server support in week 1; local open-weight model and plain-virtualenv/Python-UI fallbacks |
+| Local hardware limits                      | Check memory and throughput in the model pilot. Compare a smaller model or shorter context budget if needed. |
 | Citation hallucination                     | Allowlisted IDs, exact-source resolution, semantic checks and visible failures             |
 | Correct citations but missing facts        | Joint factuality/completeness evaluation and contradiction checklist                       |
 | Synthetic/template leakage                 | Family-level splits and independently reviewed gold annotations                            |
 | Annotation takes longer than planned       | 48-family floor with the 18-case test set preserved; reduce development cases first        |
 | Model judge bias                           | Human-labelled calibration subset and separate automated/human results                     |
-| API cost or outage                         | Pilot budget, bounded retries, cached immutable runs and template fallback                 |
+| Model runtime failure                      | Bounded retries, cached immutable runs and template fallback                              |
 | Overbuilt interface                        | Prioritize evidence navigation and review edits over visual extras                         |
 | Weak measured gains                        | Report honest negative results and analyze where complexity is unnecessary                 |
 | Deadline compression                       | Freeze optional features and reserve final week for contingency                            |
@@ -323,14 +326,13 @@ sar-drafting-assistant/
   docs/GIT_WORKFLOW.md
   backend/                 # added during implementation
   frontend/                # added during implementation
-  data/synthetic/          # small, reproducible fixtures only
-  data/annotations/        # gold labels excluded from retrieval
+  data/synthetic/v0.1/     # reproducible development cases, generator and separate gold directory
   evaluation/              # rubrics, runners and metric code
   tests/                   # unit, integration and adversarial fixtures
   scripts/                 # generation and reproducibility commands
 ```
 
-The initial package contains planning documents and a local Git history only. The implementation directories above are proposed, not completed software.
+The repository includes the planning documents, the reproducible development dataset, the backend and review UI (`backend/`, a Python-served UI per D004), tests, scripts and the evaluation runner.
 
 Use a private GitHub repository by default. At the start of future work, inspect local changes and fetch remote changes. Update a clean branch with fast-forward only. Never overwrite unrelated work or force-push. Implement on a focused branch, run appropriate checks, commit with a meaningful message, and push the branch. Use a pull request for review before merging into main, then synchronize the local main branch. This is a session workflow, not continuous background syncing.
 
@@ -357,10 +359,10 @@ Suggested dissertation structure: introduction; domain and related work; require
 - Actual deadline, programme/specialization, and official synopsis/report template.
 - Weekly time availability (plan assumes 10–12 hours).
 - Supervisor/domain-reviewer availability (two reviewers for 8–10 drafts).
-- Preferred LLM access, spending ceiling, and confirmation of what the BITS Pilani compute environment allows (outbound API, containers, web server).
+- Local workstation capacity, model runtime and any separate decision to use an external model API.
 - GitHub repository and connector access are confirmed: [https://github.com/sanath265/sar-drafting-assistant](https://github.com/sanath265/sar-drafting-assistant).
 
-Terminology (SAR as generic term, STR equivalent) and compute environment (BITS Pilani-provided) are decided; see DECISIONS.md. None of the open items prevents reviewing this plan. Resolve them before locking the week-1 scope and choosing a provider.
+The terminology and workstation runtime decisions are recorded in [DECISIONS.md](DECISIONS.md). Confirm the remaining implementation details during the pilot.
 
 ## References
 

@@ -1,0 +1,1 @@
+The export system flagged the second row as a repeat of the same posting. No second settlement was found.

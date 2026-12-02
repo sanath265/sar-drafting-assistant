@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-003",
+  "alert": {
+    "statement": "The alert describes two booking credits followed by a transfer to a transport vendor."
+  },
+  "customer": {
+    "display_name": "Fixture Tours C",
+    "segment": "Tour operator",
+    "documented_activity": "Receives online booking payouts and pays transport vendors"
+  },
+  "account": {
+    "account_id": "DEV-003-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "TX003": {
+      "file": "transactions.csv",
+      "transaction_id": "TX003"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-04-02T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

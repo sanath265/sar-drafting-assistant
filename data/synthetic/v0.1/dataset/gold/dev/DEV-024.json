@@ -1,0 +1,59 @@
+{
+  "case_id": "DEV-024",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "1370.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "4130.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "A USD 4,130 transfer to the produce distributor is recorded.",
+      "evidence_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator recorded the initials and requested confirmation of the secondary user's identity.",
+      "evidence_ids": [
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Who held the secondary profile when the payment was entered?",
+      "evidence_ids": [
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The owner initiated the payment."
+  ]
+}

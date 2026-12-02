@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-12T12:00:00Z,second,in,2400.00,USD,Contract administrator,completed,
+TX002,2026-03-13T12:00:00Z,second,out,2350.00,USD,City carrier,completed,
+TX003,2026-03-13T12:00:00Z,second,out,75.00,USD,Parking operator,completed,

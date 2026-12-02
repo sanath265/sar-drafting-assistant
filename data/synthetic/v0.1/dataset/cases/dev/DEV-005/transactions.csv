@@ -1,0 +1,5 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-10T12:00:00Z,second,in,450.00,USD,USD checkout,completed,
+TX002,2026-03-11T12:00:00Z,second,in,580.00,EUR,EU checkout,completed,
+TX003,2026-03-12T12:00:00Z,second,in,85.75,USD,USD checkout,completed,
+TX004,2026-03-13T12:00:00Z,second,out,300.00,EUR,EU venue,completed,

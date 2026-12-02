@@ -1,0 +1,49 @@
+{
+  "case_id": "DEV-009",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 3,
+      "amount": "2600.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The records show a USD 1,600 cash withdrawal alongside a profile describing electronic payments.",
+      "evidence_ids": [
+        "PROFILE001",
+        "TX003"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The note attributes the moving-expense explanation to the signatory and records the absence of an expense receipt.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What expense receipt or vendor record substantiates how the cash was used?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The withdrawal was unauthorized."
+  ]
+}

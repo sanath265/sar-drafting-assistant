@@ -1,0 +1,130 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-023",
+  "alert": {
+    "statement": "An outgoing transfer to a new wholesaler is marked for follow-up."
+  },
+  "customer": {
+    "display_name": "Fixture Bicycle W",
+    "segment": "Bicycle repair shop",
+    "documented_activity": "Receives steady point-of-sale settlements"
+  },
+  "account": {
+    "account_id": "DEV-023-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "TX003": {
+      "file": "transactions.csv",
+      "transaction_id": "TX003"
+    },
+    "TX004": {
+      "file": "transactions.csv",
+      "transaction_id": "TX004"
+    },
+    "TX005": {
+      "file": "transactions.csv",
+      "transaction_id": "TX005"
+    },
+    "TX006": {
+      "file": "transactions.csv",
+      "transaction_id": "TX006"
+    },
+    "TX007": {
+      "file": "transactions.csv",
+      "transaction_id": "TX007"
+    },
+    "TX008": {
+      "file": "transactions.csv",
+      "transaction_id": "TX008"
+    },
+    "TX009": {
+      "file": "transactions.csv",
+      "transaction_id": "TX009"
+    },
+    "TX010": {
+      "file": "transactions.csv",
+      "transaction_id": "TX010"
+    },
+    "TX011": {
+      "file": "transactions.csv",
+      "transaction_id": "TX011"
+    },
+    "TX012": {
+      "file": "transactions.csv",
+      "transaction_id": "TX012"
+    },
+    "TX013": {
+      "file": "transactions.csv",
+      "transaction_id": "TX013"
+    },
+    "TX014": {
+      "file": "transactions.csv",
+      "transaction_id": "TX014"
+    },
+    "TX015": {
+      "file": "transactions.csv",
+      "transaction_id": "TX015"
+    },
+    "TX016": {
+      "file": "transactions.csv",
+      "transaction_id": "TX016"
+    },
+    "TX017": {
+      "file": "transactions.csv",
+      "transaction_id": "TX017"
+    },
+    "TX018": {
+      "file": "transactions.csv",
+      "transaction_id": "TX018"
+    },
+    "TX019": {
+      "file": "transactions.csv",
+      "transaction_id": "TX019"
+    },
+    "TX020": {
+      "file": "transactions.csv",
+      "transaction_id": "TX020"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-04T12:00:00Z",
+      "timestamp_precision": "second"
+    },
+    "NOTE002": {
+      "file": "notes/NOTE002.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-11T12:00:00Z",
+      "timestamp_precision": "second"
+    },
+    "NOTE003": {
+      "file": "notes/NOTE003.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-15T12:00:00Z",
+      "timestamp_precision": "second"
+    },
+    "NOTE004": {
+      "file": "notes/NOTE004.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-20T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

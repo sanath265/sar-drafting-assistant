@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-05T12:00:00Z,second,in,180.00,USD,Market checkout,completed,
+TX002,2026-03-08T12:00:00Z,second,in,205.00,USD,Market checkout,completed,
+TX003,2026-03-12T12:00:00Z,second,in,2500.00,USD,School fair organizer,completed,

@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-03T12:00:00Z,second,out,1620.00,USD,AB SUPPLY 24,completed,
+TX002,2026-03-05T12:00:00Z,second,out,1505.00,USD,AB SUPPLY 77,completed,
+TX003,2026-03-07T12:00:00Z,second,in,2340.00,USD,Card batch,completed,

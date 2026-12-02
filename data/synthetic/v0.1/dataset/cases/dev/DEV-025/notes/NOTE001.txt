@@ -1,0 +1,1 @@
+The cash slip lists 'event' and no event identifier. The booking register for that date was requested.

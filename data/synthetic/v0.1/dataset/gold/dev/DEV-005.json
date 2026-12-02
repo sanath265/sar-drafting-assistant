@@ -1,0 +1,70 @@
+{
+  "case_id": "DEV-005",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "EUR",
+      "direction": "in",
+      "count": 1,
+      "amount": "580.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "EUR",
+      "direction": "out",
+      "count": 1,
+      "amount": "300.00",
+      "transaction_ids": [
+        "TX004"
+      ]
+    },
+    {
+      "calculation_id": "CALC003",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 2,
+      "amount": "535.75",
+      "transaction_ids": [
+        "TX001",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The EUR receipts and payment are denominated in EUR.",
+      "evidence_ids": [
+        "TX002",
+        "TX004"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator found no exchange-rate quote or conversion entry in the records.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What exchange-rate evidence would support a common-currency total if one is needed?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The numerical sum of the USD and EUR amounts is a USD total."
+  ]
+}

@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-02T12:00:00Z,second,in,950.00,USD,Domestic publisher,completed,
+TX002,2026-03-09T12:00:00Z,second,in,3500.00,EUR,New design client,completed,
+TX003,2026-03-11T12:00:00Z,second,out,180.00,USD,Font licence store,completed,

@@ -1,0 +1,70 @@
+{
+  "case_id": "DEV-008",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "EUR",
+      "direction": "in",
+      "count": 1,
+      "amount": "3500.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "950.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC003",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "180.00",
+      "transaction_ids": [
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The USD-invoicing profile differs from the EUR 3,500 credit in the ledger.",
+      "evidence_ids": [
+        "PROFILE001",
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator reported that the payment metadata omits the service description.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What service or contract was the EUR credit for?",
+      "evidence_ids": [
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The EUR credit was converted into USD."
+  ]
+}

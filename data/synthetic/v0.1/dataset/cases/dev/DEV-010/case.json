@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-010",
+  "alert": {
+    "statement": "An extra settlement exceeds the amounts displayed for comparison."
+  },
+  "customer": {
+    "display_name": "Fixture Books J",
+    "segment": "Seasonal bookseller",
+    "documented_activity": "Historical profile lists two small card reader settlements each week"
+  },
+  "account": {
+    "account_id": "DEV-010-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "TX003": {
+      "file": "transactions.csv",
+      "transaction_id": "TX003"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-09T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+The processor marked the morning payment attempt as declined. The afternoon payment posted. No decline reason is listed.

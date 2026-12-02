@@ -1,0 +1,58 @@
+{
+  "case_id": "DEV-021",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "2250.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "1800.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The USD 1,800 outgoing record is completed and its counterparty field is blank.",
+      "evidence_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator requested transfer advice.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Who received the USD 1,800 transfer?",
+      "evidence_ids": [
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The merchant that sent the earlier credit was the beneficiary."
+  ]
+}

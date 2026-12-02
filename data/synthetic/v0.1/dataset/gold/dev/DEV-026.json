@@ -1,0 +1,53 @@
+{
+  "case_id": "DEV-026",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "1725.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "545.00",
+      "transaction_ids": [
+        "TX004"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The March 5 credit reversed the March 4 debit.",
+      "evidence_ids": [
+        "TX002",
+        "TX003",
+        "NOTE001"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The March 7 debit is a separate completed USD 545 payment.",
+      "evidence_ids": [
+        "TX004",
+        "NOTE002"
+      ]
+    }
+  ],
+  "information_gaps": [],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The reversal was new sales revenue.",
+    "Both outgoing transfers remain settled."
+  ]
+}

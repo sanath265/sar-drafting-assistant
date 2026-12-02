@@ -13,3 +13,9 @@ data/raw_real/
 models/
 evaluation/runs/
 .DS_Store
+
+# Local vector index
+.chroma/
+
+# Saved review drafts (synthetic, regenerable)
+data/drafts/

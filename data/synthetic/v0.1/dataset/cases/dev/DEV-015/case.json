@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-015",
+  "alert": {
+    "statement": "A billing reference appears in the notes for two different outgoing records."
+  },
+  "customer": {
+    "display_name": "Fixture Café O",
+    "segment": "Coffee cart",
+    "documented_activity": "Pays both a kitchen operator and a separate venue operator"
+  },
+  "account": {
+    "account_id": "DEV-015-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "TX003": {
+      "file": "transactions.csv",
+      "transaction_id": "TX003"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-10T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

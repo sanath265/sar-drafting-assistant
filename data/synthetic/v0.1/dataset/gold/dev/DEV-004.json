@@ -1,0 +1,54 @@
+{
+  "case_id": "DEV-004",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 2,
+      "amount": "2020.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "1725.00",
+      "transaction_ids": [
+        "TX004"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The morning attempt did not post, and the afternoon record shows a completed USD 1,725 payment.",
+      "evidence_ids": [
+        "TX003",
+        "TX004",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Why did the morning payment attempt fail?",
+      "evidence_ids": [
+        "TX003",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "Both outgoing records settled."
+  ]
+}

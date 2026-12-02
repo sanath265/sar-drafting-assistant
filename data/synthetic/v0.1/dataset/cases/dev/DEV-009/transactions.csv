@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-03T12:00:00Z,second,out,750.00,USD,Venue management,completed,
+TX002,2026-03-06T12:00:00Z,second,out,250.00,USD,Bookkeeper,completed,
+TX003,2026-03-10T12:00:00Z,second,out,1600.00,USD,Branch cash terminal,completed,
