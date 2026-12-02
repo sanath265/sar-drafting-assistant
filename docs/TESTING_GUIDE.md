@@ -57,7 +57,7 @@ Pick a case, open **Ask**, and click the preset questions. Answers should cite I
 .venv/bin/python evaluation/run_eval.py
 ```
 
-This makes about 90 Groq calls and writes results to `evaluation/runs/<timestamp>-groq/summary.md`. For a quicker run:
+This makes about 90 Groq calls and writes results to `evaluation/runs/<timestamp>-groq/summary.md`. The Groq free tier allows about 8,000 tokens per minute, so add `--pause 20` and expect it to take a while; rate-limited calls are retried automatically. For a quicker run:
 
 ```bash
 .venv/bin/python evaluation/run_eval.py --systems B0 P --cases DEV-001 DEV-026 DEV-027

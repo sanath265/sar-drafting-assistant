@@ -13,6 +13,7 @@ import csv
 import json
 import platform
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,6 +36,8 @@ def main():
     parser.add_argument("--systems", nargs="+", default=list(SYSTEMS), choices=list(SYSTEMS))
     parser.add_argument("--cases", nargs="+", default=None)
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--pause", type=float, default=0.0,
+                        help="seconds to wait after each LLM draft (helps with free-tier rate limits)")
     args = parser.parse_args()
 
     settings = get_settings()
@@ -62,6 +65,8 @@ def main():
                     continue
                 row = score_draft(draft, gold) | {"repeat": rep + 1}
                 rows.append(row)
+                if args.pause and draft.llm_calls:
+                    time.sleep(args.pause)
                 (out_dir / "drafts" / f"{draft.draft_id}.json").write_text(
                     json.dumps(draft.as_dict(), indent=2, default=str))
                 print(f"{case_id} {system} r{rep + 1}: supported={row['supported_rate']} "
@@ -79,7 +84,7 @@ def main():
     meta = {"run_id": run_id, "provider": provider, "model": settings.llm_model,
             "mock": provider == "mock", "cases": cases, "systems": systems,
             "repeats": args.repeats, "python": platform.python_version(),
-            "machine": platform.platform(), "top_k": settings.top_k}
+            "machine": platform.platform(), "top_k": settings.top_k, "pause_s": args.pause}
     (out_dir / "summary.json").write_text(json.dumps({"meta": meta, "summary": summary}, indent=2))
 
     lines = [f"# Evaluation run {run_id}", ""]

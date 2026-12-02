@@ -221,7 +221,7 @@ def generate_draft(case_id: str, system: str = "P", settings: Optional[Settings]
         user = f"TASK: narrative\nCase {case.case_id}.\n\n{packet.render()}"
         draft.prompt_hash = _hash(NARRATIVE_SYSTEM, "narrative-v1")
         try:
-            draft.raw_output = complete(settings, NARRATIVE_SYSTEM, user, max_tokens=1500)
+            draft.raw_output = complete(settings, NARRATIVE_SYSTEM, user, max_tokens=1200)
             draft.llm_calls = 1
             draft.claims = _to_claims(parse_narrative(draft.raw_output))
         except LLMError as exc:
@@ -238,7 +238,7 @@ def generate_draft(case_id: str, system: str = "P", settings: Optional[Settings]
     items = None
     for attempt in range(2):  # one retry on malformed JSON
         try:
-            draft.raw_output = complete(settings, STRUCTURED_SYSTEM, user, max_tokens=3000)
+            draft.raw_output = complete(settings, STRUCTURED_SYSTEM, user, max_tokens=2500)
             draft.llm_calls += 1
             items = parse_json_claims(draft.raw_output)
             break
@@ -261,7 +261,7 @@ def generate_draft(case_id: str, system: str = "P", settings: Optional[Settings]
         repair_user = (f"TASK: repair\nCase {case.case_id}.\n\n{packet.render()}\n\n"
                        f"<<<DRAFT_JSON\n{json.dumps(repair_payload)}\nDRAFT_JSON>>>")
         try:
-            repaired_raw = complete(settings, REPAIR_SYSTEM, repair_user, max_tokens=3000)
+            repaired_raw = complete(settings, REPAIR_SYSTEM, repair_user, max_tokens=2500)
             draft.llm_calls += 1
             claims = validator.validate_all(_to_claims(parse_json_claims(repaired_raw)))
             draft.repaired = True

@@ -93,3 +93,31 @@ def test_json_in_code_fence():
 def test_narrative_keeps_quoted_sentences_together():
     claims = parse_narrative('The investigator noted: "One. Two." [NOTE001] Next fact here [TX001].')
     assert len(claims) == 2 and claims[0]["evidence_ids"] == ["NOTE001"]
+
+
+def test_rate_limit_is_retried(monkeypatch):
+    from sar_assistant import llm
+    from sar_assistant.config import get_settings
+    calls = []
+
+    def flaky(*args):
+        calls.append(1)
+        if len(calls) < 3:
+            raise llm.LLMError("429", status=429, retry_after=0.0)
+        return "ok"
+
+    monkeypatch.setattr(llm, "_complete_once", flaky)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    assert llm.complete(get_settings(), "s", "u") == "ok" and len(calls) == 3
+
+
+def test_non_retryable_error_raises(monkeypatch):
+    from sar_assistant import llm
+    from sar_assistant.config import get_settings
+
+    def bad(*args):
+        raise llm.LLMError("401", status=401)
+
+    monkeypatch.setattr(llm, "_complete_once", bad)
+    with pytest.raises(llm.LLMError):
+        llm.complete(get_settings(), "s", "u")
