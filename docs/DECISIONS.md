@@ -15,5 +15,6 @@
 | D011 | Decided 2026-10-29          | Evaluation scope: B0, B1 and P are required, B2 (basic RAG) is secondary, ablations optional; one generation per held-out case per system, with a fixed 10-case subset × 3 runs for variance; two reviewers rate 8–10 held-out drafts; no usability or time-and-motion study |
 | D012 | Decided 2026-10-29          | Reference list extended to 11 sources: attribution (Rashkin 2023), atomic factual precision (Min 2023), NLI consistency (Laban 2022), hallucination survey (Ji 2023), interpretability (Rudin 2019), PML Rules 2005       |
 | D013 | Decided 2026-12-01 | Develop and demonstrate the application on a local workstation. Keep the application bound to loopback and case data on the workstation. Model selection follows the local pilot. |
+| D014 | Decided 2026-12-02 | Retrieval pilot stack: Python 3.11 venv, FastAPI UI on 127.0.0.1, Chroma persistent index with local all-MiniLM-L6-v2 ONNX embeddings (no remote embedding calls), and a plain-HTTP LLM adapter for Anthropic, OpenAI, Gemini or local Ollama chosen in `.env`. Chosen over PostgreSQL/pgvector to keep the first milestone dependency-light; pgvector stays an option. Supplied v0.1 dataset judged fit for purpose; no public dataset adopted. |
 
 Update this log when an assumption becomes a confirmed decision. Preserve the reason and date of substantive scope changes.

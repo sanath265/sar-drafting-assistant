@@ -1,0 +1,71 @@
+"""Minimal provider adapter: one `complete(system, user)` call over HTTPS.
+
+Supported LLM_PROVIDER values: anthropic, openai, gemini, ollama (local).
+The API key comes from the environment / .env and is never logged.
+"""
+
+import httpx
+
+from .config import Settings
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+def is_configured(settings: Settings) -> bool:
+    if settings.llm_provider == "ollama":
+        return bool(settings.llm_model)
+    return bool(settings.llm_provider and settings.llm_api_key and settings.llm_model)
+
+
+def complete(settings: Settings, system: str, user: str, max_tokens: int = 900) -> str:
+    if not is_configured(settings):
+        raise LLMError("LLM is not configured. Set LLM_PROVIDER and the matching API key in .env.")
+    provider = settings.llm_provider
+    try:
+        with httpx.Client(timeout=settings.llm_timeout) as client:
+            if provider == "anthropic":
+                resp = client.post(
+                    settings.llm_base_url or "https://api.anthropic.com/v1/messages",
+                    headers={"x-api-key": settings.llm_api_key,
+                             "anthropic-version": "2023-06-01"},
+                    json={"model": settings.llm_model, "max_tokens": max_tokens,
+                          "temperature": 0, "system": system,
+                          "messages": [{"role": "user", "content": user}]})
+                resp.raise_for_status()
+                return "".join(b.get("text", "") for b in resp.json()["content"]).strip()
+
+            if provider in ("openai", "ollama"):
+                default = ("https://api.openai.com/v1" if provider == "openai"
+                           else "http://127.0.0.1:11434/v1")
+                headers = ({"Authorization": f"Bearer {settings.llm_api_key}"}
+                           if settings.llm_api_key else {})
+                resp = client.post(
+                    (settings.llm_base_url or default).rstrip("/") + "/chat/completions",
+                    headers=headers,
+                    json={"model": settings.llm_model, "temperature": 0,
+                          "max_tokens": max_tokens,
+                          "messages": [{"role": "system", "content": system},
+                                       {"role": "user", "content": user}]})
+                resp.raise_for_status()
+                return resp.json()["choices"][0]["message"]["content"].strip()
+
+            if provider == "gemini":
+                base = settings.llm_base_url or "https://generativelanguage.googleapis.com/v1beta"
+                resp = client.post(
+                    f"{base.rstrip('/')}/models/{settings.llm_model}:generateContent",
+                    headers={"x-goog-api-key": settings.llm_api_key},
+                    json={"systemInstruction": {"parts": [{"text": system}]},
+                          "contents": [{"role": "user", "parts": [{"text": user}]}],
+                          "generationConfig": {"temperature": 0,
+                                               "maxOutputTokens": max_tokens}})
+                resp.raise_for_status()
+                parts = resp.json()["candidates"][0]["content"]["parts"]
+                return "".join(p.get("text", "") for p in parts).strip()
+    except httpx.HTTPStatusError as exc:
+        body = exc.response.text[:300]
+        raise LLMError(f"{provider} returned HTTP {exc.response.status_code}: {body}") from exc
+    except httpx.HTTPError as exc:
+        raise LLMError(f"Could not reach {provider}: {exc.__class__.__name__}") from exc
+    raise LLMError(f"Unknown LLM_PROVIDER '{provider}'.")

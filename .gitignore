@@ -13,3 +13,6 @@ data/raw_real/
 models/
 evaluation/runs/
 .DS_Store
+
+# Local vector index
+.chroma/

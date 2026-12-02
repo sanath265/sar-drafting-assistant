@@ -1,0 +1,10 @@
+# Python 3.11 (tested on macOS Intel). Install: pip install -r requirements.txt
+chromadb==1.5.9
+onnxruntime==1.23.2
+bcrypt==4.3.0  # pinned: newer releases ship no wheel for Intel macOS
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx==0.29.0
+python-dotenv==1.2.4
+pytest==9.2.0
