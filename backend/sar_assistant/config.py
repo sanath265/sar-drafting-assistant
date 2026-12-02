@@ -7,7 +7,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(REPO_ROOT / ".env")
 
 DEFAULT_MODELS = {
     "anthropic": "claude-haiku-5-5",
@@ -31,6 +30,8 @@ class Settings:
 
 
 def get_settings() -> Settings:
+    # Re-read .env on each call so a newly added key works without a restart.
+    load_dotenv(REPO_ROOT / ".env", override=True)
     provider = os.getenv("LLM_PROVIDER", "").strip().lower()
     key_var = {
         "anthropic": "ANTHROPIC_API_KEY",
