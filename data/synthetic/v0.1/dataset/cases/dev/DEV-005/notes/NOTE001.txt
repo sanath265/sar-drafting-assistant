@@ -1,0 +1,1 @@
+The records contain no exchange-rate quote and no conversion entry. The EUR payment descriptor names the venue.

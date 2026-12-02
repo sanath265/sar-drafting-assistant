@@ -1,0 +1,3 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-06T12:00:00Z,second,in,1370.00,USD,Dining platform,completed,
+TX002,2026-03-08T12:00:00Z,second,out,4130.00,USD,Produce distributor,completed,

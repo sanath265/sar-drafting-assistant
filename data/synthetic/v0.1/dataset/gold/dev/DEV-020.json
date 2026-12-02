@@ -1,0 +1,53 @@
+{
+  "case_id": "DEV-020",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 2,
+      "amount": "9600.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "4800.00",
+      "transaction_ids": [
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The investigator reviewed documentation linking the second payment to the refund.",
+      "evidence_ids": [
+        "NOTE001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "Two separate incoming transfers posted, each of USD 4,800.",
+      "evidence_ids": [
+        "TX001",
+        "TX002"
+      ]
+    }
+  ],
+  "information_gaps": [],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The second payment was only a duplicate CSV row."
+  ]
+}

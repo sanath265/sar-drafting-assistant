@@ -1,0 +1,60 @@
+{
+  "case_id": "DEV-022",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "7600.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "7150.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "Both entries are dated March 9 with date-only precision.",
+      "evidence_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator requested original timestamps.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What were the posting times and order of the two entries?",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The credit occurred before the debit."
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "case_id": "DEV-013",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 2,
+      "amount": "4200.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "1000.00",
+      "transaction_ids": [
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The ledger shows a USD 2,950 credit labelled Weekly payout aggregator.",
+      "evidence_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator attributed the multiple-order explanation to the customer.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Which orders or merchants contributed to the aggregator payout?",
+      "evidence_ids": [
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "Specific underlying merchants were identified."
+  ]
+}

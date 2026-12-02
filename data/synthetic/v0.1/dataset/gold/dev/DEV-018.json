@@ -1,0 +1,50 @@
+{
+  "case_id": "DEV-018",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "400.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "9200.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The investigator reviewed ownership records supporting the explanation that the USD 9,200 debit was an internal transfer.",
+      "evidence_ids": [
+        "TX001",
+        "NOTE001"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The profile lists a same-owner production reserve account.",
+      "evidence_ids": [
+        "PROFILE001"
+      ]
+    }
+  ],
+  "information_gaps": [],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The debit paid a third-party supplier."
+  ]
+}

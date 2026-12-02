@@ -1,0 +1,69 @@
+{
+  "case_id": "DEV-030",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "1900.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 2,
+      "amount": "3755.00",
+      "transaction_ids": [
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The ledger records a USD 3,600 payment to a regional service vendor.",
+      "evidence_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The note records describe different purposes for that payment.",
+      "evidence_ids": [
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What invoice or contract establishes the purpose of the March 11 payment?",
+      "evidence_ids": [
+        "TX002",
+        "NOTE002"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [
+    {
+      "id": "CON001",
+      "description": "The purchaser and bookkeeper gave conflicting descriptions of the same payment.",
+      "evidence_ids": [
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "unsupported_inferences": [
+    "The case established the purpose of the transfer."
+  ]
+}

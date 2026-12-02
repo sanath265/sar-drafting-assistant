@@ -1,0 +1,44 @@
+{
+  "case_id": "DEV-016",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 2,
+      "amount": "6655.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "2075.00",
+      "transaction_ids": [
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "A USD 6,300 credit matches the amount and reimbursement purpose in the settlement letter described by the investigator.",
+      "evidence_ids": [
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The note establishes that the reimbursement paid for the installation."
+  ]
+}

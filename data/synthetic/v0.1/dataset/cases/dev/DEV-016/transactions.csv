@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-01T12:00:00Z,second,in,355.00,USD,Card processor,completed,
+TX002,2026-03-12T12:00:00Z,second,in,6300.00,USD,Insurance administrator,completed,
+TX003,2026-03-14T12:00:00Z,second,out,2075.00,USD,Display case installer,completed,

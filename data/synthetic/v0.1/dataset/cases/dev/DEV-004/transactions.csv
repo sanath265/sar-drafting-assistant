@@ -1,0 +1,5 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-06T12:00:00Z,second,in,1800.00,USD,Fundraiser platform,completed,
+TX002,2026-03-07T12:00:00Z,second,in,220.00,USD,Members,completed,
+TX003,2026-03-08T09:20:00Z,second,out,1750.00,USD,Nursery,attempted,
+TX004,2026-03-08T15:30:00Z,second,out,1725.00,USD,Nursery,completed,

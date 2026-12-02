@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-02T12:00:00Z,second,in,1250.00,USD,Arts payment gateway,completed,
+TX002,2026-03-06T12:00:00Z,second,in,2950.00,USD,Weekly payout aggregator,completed,
+TX003,2026-03-07T12:00:00Z,second,out,1000.00,USD,Studio wholesaler,completed,

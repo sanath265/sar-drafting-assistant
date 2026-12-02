@@ -1,0 +1,76 @@
+{
+  "case_id": "DEV-023",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 16,
+      "amount": "3522.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003",
+        "TX004",
+        "TX006",
+        "TX007",
+        "TX008",
+        "TX009",
+        "TX011",
+        "TX012",
+        "TX013",
+        "TX014",
+        "TX016",
+        "TX017",
+        "TX019",
+        "TX020"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 4,
+      "amount": "2490.00",
+      "transaction_ids": [
+        "TX005",
+        "TX010",
+        "TX015",
+        "TX018"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "A USD 2,250 payment to a new wholesaler posted on March 15.",
+      "evidence_ids": [
+        "TX015"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The customer described the purchase as repair stands, and the investigator noted that the invoice is absent.",
+      "evidence_ids": [
+        "NOTE003"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Can an invoice support the reported purchase of repair stands?",
+      "evidence_ids": [
+        "TX015",
+        "NOTE003"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The invoice was reviewed."
+  ]
+}

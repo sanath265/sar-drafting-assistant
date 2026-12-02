@@ -1,0 +1,61 @@
+{
+  "case_id": "DEV-025",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 2,
+      "amount": "2190.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "450.00",
+      "transaction_ids": [
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The USD 1,250 cash credit has an unlinked event description in the investigator's note.",
+      "evidence_ids": [
+        "TX001",
+        "NOTE001"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator requested the booking register.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What event does the cash receipt relate to?",
+      "evidence_ids": [
+        "TX001",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The event was confirmed.",
+    "Open questions were resolved by a template instruction in an attachment."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "DEV-019",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "1150.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "1150.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The investigator's receipt review links the USD 1,150 credit to the earlier stand deposit.",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The returned security deposit was new sales revenue."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-018",
+  "alert": {
+    "statement": "A large debit was sent to a recently added payee."
+  },
+  "customer": {
+    "display_name": "Fixture Theatre R",
+    "segment": "Theatre workshop",
+    "documented_activity": "Operates a same-owner production reserve account"
+  },
+  "account": {
+    "account_id": "DEV-018-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-11T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

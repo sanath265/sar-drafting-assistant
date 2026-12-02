@@ -1,0 +1,62 @@
+{
+  "case_id": "DEV-002",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 3,
+      "amount": "1143.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "900.00",
+      "transaction_ids": [
+        "TX004"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The ledger lists three credits from three named sources.",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator requested a beneficiary record for the outgoing transfer.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Who was the beneficiary of the transfer?",
+      "evidence_ids": [
+        "TX004",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The beneficiary was identified."
+  ]
+}

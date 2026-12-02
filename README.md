@@ -1,9 +1,10 @@
 # Explainable SAR Drafting Assistant
 
-BITS Pilani WILP final-semester project proposal. Generates evidence-grounded, human-reviewed narrative drafts from synthetic case records.
+BITS Pilani WILP final-semester project to build a local assistant for drafting evidence-grounded, human-reviewed narratives from synthetic case records.
 
-**Planning stage only. No application has been implemented.**
+The development dataset is ready to use. Application implementation is planned for a local workstation.
 
+- [Synthetic development dataset and local rebuild instructions](data/synthetic/v0.1/README.md)
 - [Full project plan](docs/PROJECT_PLAN.md)
 - [Decisions and assumptions](docs/DECISIONS.md)
 - [Git workflow](docs/GIT_WORKFLOW.md)

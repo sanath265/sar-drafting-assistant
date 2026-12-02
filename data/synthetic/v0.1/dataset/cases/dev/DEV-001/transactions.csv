@@ -1,0 +1,4 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id
+TX001,2026-03-04T12:00:00Z,second,in,4000.00,USD,Class bookings,completed,
+TX002,2026-03-05T12:00:00Z,second,in,3500.00,USD,Group bookings,completed,
+TX003,2026-03-06T12:00:00Z,second,out,7000.00,USD,Equipment seller,completed,

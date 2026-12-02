@@ -1,0 +1,69 @@
+{
+  "case_id": "DEV-027",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "1800.00",
+      "transaction_ids": [
+        "TX002"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "3100.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "A USD 3,100 outgoing payment appears as Processor reference 729.",
+      "evidence_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The two notes record incompatible beneficiary identifications.",
+      "evidence_ids": [
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Which beneficiary is identified on the originating bank confirmation?",
+      "evidence_ids": [
+        "TX001",
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [
+    {
+      "id": "CON001",
+      "description": "The contact-center record identifies East Studio, while the work queue identifies West Studio for the same debit.",
+      "evidence_ids": [
+        "NOTE001",
+        "NOTE002"
+      ]
+    }
+  ],
+  "unsupported_inferences": [
+    "Either studio has been confirmed as the beneficiary."
+  ]
+}

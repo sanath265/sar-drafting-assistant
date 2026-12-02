@@ -1,0 +1,50 @@
+{
+  "case_id": "DEV-012",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 3,
+      "amount": "600.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The ledger shows three USD 200 credits from different named sources.",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The note attributes the shared reference to the first two screenshots and says the third screenshot is missing.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Does the third screenshot carry the same reference, and what does Q18 identify?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The shared reference proves that all three credits are duplicates."
+  ]
+}

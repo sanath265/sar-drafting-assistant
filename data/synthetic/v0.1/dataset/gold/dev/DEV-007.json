@@ -1,0 +1,51 @@
+{
+  "case_id": "DEV-007",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 3,
+      "amount": "5110.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "Two USD 2,150 credits align with the recorded payroll schedule, and the ledger lists an additional USD 810 credit.",
+      "evidence_ids": [
+        "PROFILE001",
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The customer described the extra credit as back pay in the investigator's note.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Can an itemized payroll record substantiate the back-pay explanation?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The customer provided proof that the credit was back pay."
+  ]
+}

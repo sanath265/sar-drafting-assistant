@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-029",
+  "alert": {
+    "statement": "Case notes use two different descriptions for an incoming payment."
+  },
+  "customer": {
+    "display_name": "Fixture Clinic AC",
+    "segment": "Physiotherapy clinic",
+    "documented_activity": "Receives insurer and patient payments"
+  },
+  "account": {
+    "account_id": "DEV-029-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-15T12:00:00Z",
+      "timestamp_precision": "second"
+    },
+    "NOTE002": {
+      "file": "notes/NOTE002.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-16T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

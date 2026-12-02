@@ -1,0 +1,48 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "case_id": "DEV-004",
+  "alert": {
+    "statement": "Several contributions and two outgoing payment records appear in the review window."
+  },
+  "customer": {
+    "display_name": "Fixture Garden D",
+    "segment": "Community garden association",
+    "documented_activity": "Collects member dues"
+  },
+  "account": {
+    "account_id": "DEV-004-A01"
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "TX003": {
+      "file": "transactions.csv",
+      "transaction_id": "TX003"
+    },
+    "TX004": {
+      "file": "transactions.csv",
+      "transaction_id": "TX004"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-09T12:00:00Z",
+      "timestamp_precision": "second"
+    }
+  }
+}

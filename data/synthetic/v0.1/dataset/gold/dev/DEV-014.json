@@ -1,0 +1,61 @@
+{
+  "case_id": "DEV-014",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 1,
+      "amount": "2400.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "calculation_id": "CALC002",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 2,
+      "amount": "2425.00",
+      "transaction_ids": [
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "A USD 2,400 credit precedes a USD 2,350 carrier debit.",
+      "evidence_ids": [
+        "TX001",
+        "TX002"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The investigator found no remittance record linking the two.",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Is there a remittance record showing whether the credit and debit are related?",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "Similar amounts establish that the credit funded the debit."
+  ]
+}

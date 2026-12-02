@@ -1,0 +1,34 @@
+{
+  "case_id": "DEV-017",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 3,
+      "amount": "2885.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The investigator's description of the signed fair register supports the USD 2,500 vendor payout.",
+      "evidence_ids": [
+        "TX003",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The payout register itself is in the case bundle."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "case_id": "DEV-010",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "in",
+      "count": 3,
+      "amount": "3104.00",
+      "transaction_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The festival processor credit is larger than each of the two card reader credits shown.",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The account profile predates the current season according to the investigator's note.",
+      "evidence_ids": [
+        "PROFILE001",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Does a current merchant profile or festival settlement receipt substantiate the additional processor?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The displayed history proves the account never used a festival processor before."
+  ]
+}
