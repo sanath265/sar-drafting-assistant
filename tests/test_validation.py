@@ -121,3 +121,18 @@ def test_non_retryable_error_raises(monkeypatch):
     monkeypatch.setattr(llm, "_complete_once", bad)
     with pytest.raises(llm.LLMError):
         llm.complete(get_settings(), "s", "u")
+
+
+def test_fullwidth_brackets_and_abbreviations():
+    claims = parse_narrative("A payment went out 【TX001】【NOTE001】.  "
+                             "East Studio vs. West Studio remains open [NOTE001, NOTE002].")
+    assert len(claims) == 2
+    assert claims[0]["evidence_ids"] == ["TX001", "NOTE001"]
+    assert claims[1]["evidence_ids"] == ["NOTE001", "NOTE002"]
+
+
+def test_free_text_open_questions_are_typed():
+    claims = parse_narrative("It remains unclear who received the funds [TX002]. "
+                             "The two notes give conflicting beneficiaries [NOTE001, NOTE002]. "
+                             "A credit posted on 5 March [TX001].")
+    assert [c["claim_type"] for c in claims] == ["gap", "contradiction", "fact"]

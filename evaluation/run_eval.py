@@ -36,11 +36,15 @@ def main():
     parser.add_argument("--systems", nargs="+", default=list(SYSTEMS), choices=list(SYSTEMS))
     parser.add_argument("--cases", nargs="+", default=None)
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--rescore", type=Path, default=None,
+                        help="re-parse and re-score the drafts of an earlier run (no LLM calls)")
     parser.add_argument("--pause", type=float, default=0.0,
                         help="seconds to wait after each LLM draft (helps with free-tier rate limits)")
     args = parser.parse_args()
 
     settings = get_settings()
+    if args.rescore:
+        return rescore(args.rescore, settings)
     cases = args.cases or [p.name for p in list_case_dirs(settings.dataset_dir)]
     systems = [s for s in args.systems if s == "B0" or is_configured(settings)]
     skipped = sorted(set(args.systems) - set(systems))
@@ -72,6 +76,27 @@ def main():
                 print(f"{case_id} {system} r{rep + 1}: supported={row['supported_rate']} "
                       f"gaps tp/fp/fn={row['gap_tp']}/{row['gap_fp']}/{row['gap_fn']}")
 
+    write_outputs(out_dir, rows, settings, provider, cases, systems, args.repeats, args.pause)
+
+
+def rescore(run_dir: Path, settings):
+    from sar_assistant.drafting import Draft, reparse_draft
+    from sar_assistant.review import _validator_for
+    old = json.loads((run_dir / "summary.json").read_text())["meta"]
+    rows = []
+    for path in sorted((run_dir / "drafts").glob("*.json")):
+        draft = Draft.from_dict(json.loads(path.read_text()))
+        draft = reparse_draft(draft, _validator_for(draft))
+        rows.append(score_draft(draft, load_gold(settings.dataset_dir, draft.case_id)) | {"repeat": 1})
+        path.write_text(json.dumps(draft.as_dict(), indent=2, default=str))
+    out_dir = run_dir
+    write_outputs(out_dir, rows, settings, old["provider"], old["cases"], old["systems"],
+                  old["repeats"], old.get("pause_s", 0), model=old["model"], rescored=True)
+
+
+def write_outputs(out_dir, rows, settings, provider, cases, systems, repeats, pause,
+                  model=None, rescored=False):
+    model = model or settings.llm_model
     if not rows:
         print("No runs completed.")
         return
@@ -81,17 +106,19 @@ def main():
         writer.writerows(rows)
 
     summary = summarize(rows)
-    meta = {"run_id": run_id, "provider": provider, "model": settings.llm_model,
+    run_id = out_dir.name
+    meta = {"run_id": run_id, "provider": provider, "model": model,
             "mock": provider == "mock", "cases": cases, "systems": systems,
-            "repeats": args.repeats, "python": platform.python_version(),
-            "machine": platform.platform(), "top_k": settings.top_k, "pause_s": args.pause}
+            "repeats": repeats, "python": platform.python_version(),
+            "machine": platform.platform(), "top_k": settings.top_k, "pause_s": pause,
+            "rescored_at": datetime.now(timezone.utc).isoformat(timespec="seconds") if rescored else None}
     (out_dir / "summary.json").write_text(json.dumps({"meta": meta, "summary": summary}, indent=2))
 
     lines = [f"# Evaluation run {run_id}", ""]
     if provider == "mock":
         lines += ["**MOCK LLM: these numbers test the pipeline only and are not model results.**", ""]
-    lines += [f"Provider/model: {provider} / {settings.llm_model or 'n/a'}; cases: {len(cases)}; "
-              f"repeats: {args.repeats}. Automated proxies; human claim labels are still required.", "",
+    lines += [f"Provider/model: {provider} / {model or 'n/a'}; cases: {len(cases)}; "
+              f"repeats: {repeats}{' (rescored with current parser)' if rescored else ''}. Automated proxies; human claim labels are still required.", "",
               "| Metric | " + " | ".join(summary) + " |", "|---|" + "---|" * len(summary)]
     for m in METRICS:
         lines.append(f"| {m} | " + " | ".join(str(summary[s][m]) for s in summary) + " |")

@@ -62,6 +62,7 @@ def build_rag_packet(case, hits: List[Hit], calcs) -> Packet:
 
 
 def check_citations(text: str, allowed: set):
+    text = text.replace("\u3010", "[").replace("\u3011", "]")
     cited = []
     for group in CITATION_RE.findall(text):
         cited += [part.strip() for part in group.split(",")]
@@ -104,7 +105,7 @@ def answer_question(case_id: str, question: str, top_k: Optional[int] = None,
         return result
     result.latency_s = round(time.perf_counter() - started, 2)
     allowed = {h.source_id for h in hits} | {c.calculation_id for c in calcs}
-    result.answer = text
+    result.answer = text.replace("\u3010", "[").replace("\u3011", "]")
     result.cited_ids, result.invalid_citations, result.uncited_sentences = \
         check_citations(text, allowed)
     return result

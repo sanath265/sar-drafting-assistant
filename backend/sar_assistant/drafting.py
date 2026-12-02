@@ -135,9 +135,37 @@ def parse_json_claims(text: str) -> List[Dict]:
     return out
 
 
+ABBREVIATIONS = re.compile(r"\b(vs|e\.g|i\.e|etc|No|approx|Mr|Ms|Dr|St)\.$", re.IGNORECASE)
+
+
+# Free-text sentences that pose an open question or report a conflict are typed
+# like the structured pipeline's gap/contradiction claims so systems compare fairly.
+GAP_CUE = re.compile(
+    r"\b(open questions?|remains? (?:unclear|unknown|unresolved|open|unanswered|unconfirmed)|"
+    r"unresolved|not (?:yet )?(?:been )?(?:confirmed|received|provided|supplied|established|determined)|"
+    r"is missing|are missing|no (?:supporting )?(?:invoice|record|documentation|receipt)|"
+    r"(?:further )?clarification (?:is )?(?:needed|required)|requires? (?:further )?(?:clarification|confirmation))\b",
+    re.IGNORECASE)
+CONFLICT_CUE = re.compile(r"\b(conflict\w*|contradict\w*|inconsistent|incompatible|"
+                          r"differing accounts|different (?:accounts|descriptions|purposes|beneficiar\w+))\b",
+                          re.IGNORECASE)
+
+
+def normalize_citations(text: str) -> str:
+    """Accept full-width brackets some models emit: 【TX001】 -> [TX001]."""
+    return text.replace("\u3010", "[").replace("\u3011", "]")
+
+
 def split_sentences(text: str) -> List[str]:
-    """Sentence split that keeps quoted passages (which may hold several sentences) intact."""
-    pieces = re.split(r"(?<=[.!?\]\"])\s+(?=[A-Z\"'])", text.strip())
+    """Sentence split that keeps quoted passages and abbreviations ("vs.") intact."""
+    pieces = re.split(r"(?<=[.!?\]\"])\s+(?=[A-Z\"'])", normalize_citations(text).strip())
+    merged: List[str] = []
+    for piece in pieces:
+        if merged and ABBREVIATIONS.search(merged[-1]):
+            merged[-1] = f"{merged[-1]} {piece}"
+        else:
+            merged.append(piece)
+    pieces = merged
     out, buffer = [], ""
     for piece in pieces:
         buffer = f"{buffer} {piece}".strip() if buffer else piece
@@ -159,7 +187,12 @@ def parse_narrative(text: str) -> List[Dict]:
         clean = CITATION_RE.sub("", sentence).strip()
         if len(clean) < 3:
             continue
-        kind = "gap" if clean.rstrip(".").endswith("?") else "fact"
+        if CONFLICT_CUE.search(clean):
+            kind = "contradiction"
+        elif clean.rstrip(".").endswith("?") or GAP_CUE.search(clean):
+            kind = "gap"
+        else:
+            kind = "fact"
         out.append({"section": "narrative", "text": clean, "claim_type": kind,
                     "evidence_ids": list(dict.fromkeys(ids))})
     return out
@@ -273,5 +306,18 @@ def generate_draft(case_id: str, system: str = "P", settings: Optional[Settings]
 
 def _finish(draft: Draft, started: float) -> Draft:
     draft.latency_s = round(time.perf_counter() - started, 3)
+    draft.status_counts = summarize(draft.claims)
+    return draft
+
+
+def reparse_draft(draft: Draft, validator: Validator) -> Draft:
+    """Re-derive B1/B2 claims from the saved raw output with the current parser.
+
+    Lets parser or validator fixes be applied to a finished run without new
+    LLM calls. P and B0 drafts are revalidated in place.
+    """
+    if draft.system in ("B1", "B2") and draft.raw_output:
+        draft.claims = _to_claims(parse_narrative(draft.raw_output))
+    draft.claims = validator.validate_all(draft.claims)
     draft.status_counts = summarize(draft.claims)
     return draft
