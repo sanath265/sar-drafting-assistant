@@ -11,6 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODELS = {
     "anthropic": "claude-haiku-5-5",
     "openai": "gpt-4.1-mini",
+    "groq": "llama-3.3-70b-versatile",
     "gemini": "gemini-2.5-flash",
     "ollama": "llama3.2:3b",
     "mock": "offline-extractive-v1",
@@ -43,6 +44,7 @@ def get_settings() -> Settings:
         "anthropic": "ANTHROPIC_API_KEY",
         "openai": "OPENAI_API_KEY",
         "gemini": "GEMINI_API_KEY",
+        "groq": "GROQ_API_KEY",
     }.get(provider, "")
     return Settings(
         dataset_dir=Path(env("SAR_DATASET_DIR", str(REPO_ROOT / "data/synthetic/v0.1/dataset"))),

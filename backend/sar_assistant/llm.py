@@ -1,6 +1,6 @@
 """Minimal provider adapter: one `complete(system, user)` call over HTTPS.
 
-Supported LLM_PROVIDER values: anthropic, openai, gemini, ollama (local) and
+Supported LLM_PROVIDER values: anthropic, openai, groq, gemini, ollama (local) and
 mock (offline extractive stand-in for testing; see mock_llm.py).
 The API key comes from the environment / .env and is never logged.
 """
@@ -42,9 +42,10 @@ def complete(settings: Settings, system: str, user: str, max_tokens: int = 900) 
                 resp.raise_for_status()
                 return "".join(b.get("text", "") for b in resp.json()["content"]).strip()
 
-            if provider in ("openai", "ollama"):
-                default = ("https://api.openai.com/v1" if provider == "openai"
-                           else "http://127.0.0.1:11434/v1")
+            if provider in ("openai", "groq", "ollama"):
+                default = {"openai": "https://api.openai.com/v1",
+                           "groq": "https://api.groq.com/openai/v1",
+                           "ollama": "http://127.0.0.1:11434/v1"}[provider]
                 headers = ({"Authorization": f"Bearer {settings.llm_api_key}"}
                            if settings.llm_api_key else {})
                 resp = client.post(

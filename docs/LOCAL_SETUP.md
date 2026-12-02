@@ -20,10 +20,12 @@ In `.env`, set `LLM_PROVIDER`:
 | Value | Needs | Use |
 |---|---|---|
 | `mock` | nothing | Offline extractive stand-in. Tests the whole pipeline. Its numbers are not model results. |
-| `anthropic`, `openai`, `gemini` | the matching `*_API_KEY` | Real runs for the evaluation. |
+| `groq`, `anthropic`, `openai`, `gemini` | the matching `*_API_KEY` | Real runs for the evaluation. |
 | `ollama` | a local Ollama server | Fully local open-weight model (optional). |
 
 `.env` is git-ignored and re-read on every request, so no restart is needed after editing it. `LLM_MODEL` overrides the provider's default model. B0 (template) and retrieval work with no provider at all.
+
+To confirm the key works: `.venv/bin/python scripts/check_llm.py`
 
 ## 3. Build the vector index
 
