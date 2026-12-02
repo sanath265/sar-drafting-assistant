@@ -76,3 +76,29 @@ def test_export_keeps_label_and_flags(mock_llm, drafts_dir):
 def test_review_rejects_path_traversal(drafts_dir):
     with pytest.raises(review.ReviewError):
         review.load("..", "x")
+
+
+def test_compare_with_gold_details(mock_llm):
+    from conftest import DATASET
+    from sar_assistant.evaluation import compare_with_gold, load_gold
+    d = generate_draft("DEV-027", "B0")
+    cmp = compare_with_gold(d, load_gold(DATASET, "DEV-027"))
+    assert all(f["found"] for f in cmp["required_facts"])
+    assert all(t["match"] for t in cmp["totals"])
+    assert cmp["conflicts"][0]["found"] and cmp["open_questions"][0]["found"]
+    assert not any(f["violated"] for f in cmp["forbidden_statements"])
+
+
+def test_compare_endpoint_reuses_saved_drafts(mock_llm, drafts_dir):
+    from fastapi.testclient import TestClient
+    from sar_assistant.web import app
+    client = TestClient(app)
+    first = client.post("/api/compare", json={"case_id": "DEV-026", "systems": ["B0", "P"]}).json()
+    assert [r["source"] for r in first["results"]] == ["generated", "generated"]
+    second = client.post("/api/compare", json={"case_id": "DEV-026", "systems": ["B0", "P"]}).json()
+    assert [r["source"] for r in second["results"]] == ["reused", "reused"]
+    assert first["results"][1]["draft"]["draft_id"] == second["results"][1]["draft"]["draft_id"]
+    assert client.post("/api/compare", json={"case_id": "DEV-026", "systems": ["P"]}).status_code == 400
+    draft = second["results"][0]["draft"]
+    gold = client.get(f"/api/drafts/DEV-026/{draft['draft_id']}/gold").json()
+    assert gold["comparison"]["totals"][0]["match"] is True

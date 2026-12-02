@@ -19,3 +19,6 @@ evaluation/runs/
 
 # Saved review drafts (synthetic, regenerable)
 data/drafts/
+
+# Built React UI is committed so the app runs without Node
+!backend/sar_assistant/static/dist/

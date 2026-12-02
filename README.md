@@ -11,13 +11,16 @@ Every material claim in a draft links to a source record, note or reproducible c
 - **Gap and conflict detection**: missing counterparties, unordered same-day records, mixed currencies, open requests in notes, contradictory or corrected notes, and embedded instructions.
 - **Four drafting systems** for the experiment: B0 template (no LLM), B1 direct full-context LLM, B2 basic RAG, P proposed evidence-validation pipeline.
 - **Claim validation**: evidence-ID existence, case boundary, amounts, dates, attribution of notes, and no crime or filing language, with one automatic repair pass.
-- **Reviewer UI**: accept, reject or edit claims; every save is a new immutable version; Markdown/JSON export with an evidence appendix.
+- **Reviewer UI** (React + shadcn/ui): accept, reject or edit claims; every save is a new immutable version; Markdown/JSON export with an evidence appendix.
+- **Compare view**: pick 2 to 4 systems and see them side by side with a scorecard against the answer key (saved drafts are reused, so re-comparing costs no API calls).
+- **Answer-key panel** (evaluation only): for any draft, which required facts are covered, whether totals match, which open questions and conflicts were raised, and whether any forbidden statement appears.
 - **Evaluation runner** scoring all systems against gold annotations.
 
 ## Requirements
 
 - Python **3.11** (3.9+ should work; 3.8 is too old for Chroma)
 - About 1 GB of disk for the virtual environment, plus an 80 MB embedding model downloaded on first run
+- Optional: Node.js 20+ only if you want to change the UI (the built UI is included)
 - Optional: an LLM API key (Groq, Anthropic, OpenAI or Gemini). Without one, use the offline `mock` mode.
 
 ## Run it locally
@@ -79,8 +82,21 @@ Indexes the 30 development cases (203 evidence chunks) into `.chroma/`. Gold ann
 
 Open **http://127.0.0.1:8000** (bound to localhost only).
 
-- **Draft & review** tab: pick a case and a system, click **Generate**, click a claim to highlight its evidence, then Accept, Reject or edit it. Use the version menu and **Export Markdown/JSON**.
-- **Ask** tab: free-form questions answered from the selected case with citation checks.
+- **Draft & review**: pick a case and a system, click **Generate**, click a claim to highlight its evidence in the left panel, then Accept, Reject or edit it. Use the version menu, **Answer key** (evaluation-only comparison) and **Markdown/JSON** export.
+- **Compare systems**: tick 2 to 4 systems (or Select all) and click **Compare**. Missing drafts are generated first; existing drafts from the current model are reused unless you tick Regenerate.
+- **Ask**: free-form questions answered from the selected case with citation checks.
+
+The previous single-file UI is still available at http://127.0.0.1:8000/legacy.
+
+### Changing the UI (optional)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The dev server runs at http://localhost:5173 and forwards `/api` to the backend on port 8000, so keep `scripts/serve.py` running. After changes, `npm run build` writes the production UI to `backend/sar_assistant/static/dist/`, which `serve.py` serves.
 
 Terminal alternatives:
 
@@ -98,7 +114,7 @@ Terminal alternatives:
 .venv/bin/python -m pytest -q
 ```
 
-101 tests cover the totals against every gold aggregate, timeline and gap rules, adversarial fixtures (invented IDs, other-case citations, wrong amounts and dates, crime assertions, unattributed notes, malformed output, prompt injection), repair and fallback, review versioning and export.
+103 tests cover the totals against every gold aggregate, timeline and gap rules, adversarial fixtures (invented IDs, other-case citations, wrong amounts and dates, crime assertions, unattributed notes, malformed output, prompt injection), repair and fallback, review versioning and export.
 
 ### 6. Run the evaluation
 
@@ -122,7 +138,8 @@ See the [hands-on testing guide](docs/TESTING_GUIDE.md) for a case-by-case check
 ## Project layout
 
 ```
-backend/sar_assistant/   pipeline, validation, review store, web API and UI
+backend/sar_assistant/   pipeline, validation, review store, web API; static/dist holds the built UI
+frontend/                React + TypeScript + Tailwind + shadcn/ui source for the UI
 data/synthetic/v0.1/     30 synthetic development cases and gold annotations
 evaluation/run_eval.py   evaluation runner (results in evaluation/runs/, git-ignored)
 scripts/                 index, serve, draft, ask and key-check commands

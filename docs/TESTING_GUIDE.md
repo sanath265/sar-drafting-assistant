@@ -33,7 +33,7 @@ Open http://127.0.0.1:8000. The header should read `LLM: groq / openai/gpt-oss-1
 
 ## 3. Compare the systems
 
-On the same case (try DEV-027 or DEV-026), generate **B0**, **B1**, **B2** and **P** one after another. Use the "Saved drafts" menu to switch between them. Look at:
+Open **Compare systems**, tick **Select all** (or any 2 to 4 systems) and click **Compare** on DEV-027 or DEV-026. The scorecard compares each draft with the answer key, and the columns below show the drafts side by side. Click **Answer key details** under a system to see exactly which facts, totals, open questions and conflicts it got. Look at:
 
 - How many claims are not "supported", and why (the yellow issue text explains).
 - Whether B1 or B2 miss the conflict, the gap or the correct total that P keeps.
@@ -45,7 +45,8 @@ On the same case (try DEV-027 or DEV-026), generate **B0**, **B1**, **B2** and *
 3. Change the text to "The customer laundered the money." and save. It should turn **unsupported**.
 4. Switch back to version 1 in the version menu: the original text is still there.
 5. Click **Reject** on a claim; it appears struck through and is left out of the export.
-6. Click **Export Markdown** and open the file. Check the "Human-review draft" label, the flags section, the timeline and the evidence appendix.
+6. Click **Answer key** to see the evaluation-only comparison for this version.
+7. Click **Markdown** and open the file. Check the "Human-review draft" label, the flags section, the timeline and the evidence appendix.
 
 ## 5. Ask tab
 
