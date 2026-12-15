@@ -9,6 +9,8 @@ python3.11 -m venv .venv
 .venv/bin/pip install --prefer-binary -r requirements.txt
 ```
 
+On Windows PowerShell, use `.venv\Scripts\python` and `.venv\Scripts\pip` in place of `.venv/bin/...`.
+
 ## 2. Choose an LLM provider
 
 ```bash
@@ -70,7 +72,7 @@ Runs every configured system on every development case and writes `case_results.
 .venv/bin/python -m pytest -q
 ```
 
-97 tests: totals reproduce every gold aggregate, timeline/gap/conflict rules, the adversarial fixtures from plan §15 (invented ID, other-case citation, wrong amount and date, crime assertion, filing recommendation, unattributed note, malformed output, embedded instruction, distractor notes), repair and fallback, review versioning and stale-decision invalidation, export labels and path-traversal rejection.
+103 tests: totals reproduce every gold aggregate, timeline/gap/conflict rules, the adversarial fixtures from plan §15 (invented ID, other-case citation, wrong amount and date, crime assertion, filing recommendation, unattributed note, malformed output, embedded instruction, distractor notes), repair and fallback, review versioning and stale-decision invalidation, export labels and path-traversal rejection.
 
 ## When the API key arrives
 
