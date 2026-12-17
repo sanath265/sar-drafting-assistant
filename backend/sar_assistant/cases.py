@@ -28,6 +28,9 @@ class Transaction:
     counterparty: Optional[str]
     status: str
     related_transaction_id: Optional[str]
+    instrument: str = ""
+    channel: str = ""
+    location: str = ""
 
 
 @dataclass
@@ -95,6 +98,9 @@ def load_case(case_dir: Path) -> Case:
                     counterparty=row["counterparty"] or None,
                     status=row["status"],
                     related_transaction_id=row["related_transaction_id"] or None,
+                    instrument=row.get("instrument") or "",
+                    channel=row.get("channel") or "",
+                    location=row.get("location") or "",
                 ))
 
     notes: Dict[str, str] = {}
@@ -131,6 +137,9 @@ def describe_transaction(tx: Transaction) -> str:
             f"{tx.currency} {tx.amount:,.2f}, counterparty {counterparty}, status {tx.status}")
     if tx.related_transaction_id:
         text += f", related to {tx.related_transaction_id}"
+    for name in ("instrument", "channel", "location"):
+        if value := getattr(tx, name):
+            text += f", {name} {value}"
     return text + "."
 
 
@@ -144,6 +153,11 @@ def case_evidence(case: Case) -> List[Evidence]:
             kind = entry["json_pointer"].strip("/").split("/")[0]
             if kind == "customer":
                 kind = "profile"
+            if kind == "observations":
+                items.append(Evidence(source_id, "observation",
+                                      f"Investigator observation: {value['statement']}",
+                                      {"evidence_ids": ", ".join(value["evidence_ids"])}))
+                continue
             if isinstance(value, dict):
                 body = "; ".join(f"{k.replace('_', ' ')}: {v}" for k, v in value.items())
             else:

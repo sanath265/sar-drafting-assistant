@@ -1,0 +1,2 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id,instrument,channel,location
+TX001,2026-03-20T20:40:00Z,second,out,28750.00,USD,Freight provider descriptor,attempted,,wire transfer,online banking,United States

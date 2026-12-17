@@ -1,0 +1,36 @@
+{
+  "case_id": "DEV-033",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "The attempted USD 28,750 wire did not post.",
+      "evidence_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The freight provider disputed the changed instructions during a callback.",
+      "evidence_ids": [
+        "OBS001",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "Who submitted the replacement payment instructions?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The beneficiary received the funds.",
+    "The person who submitted the instructions was identified."
+  ]
+}

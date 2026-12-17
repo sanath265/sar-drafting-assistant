@@ -1,7 +1,7 @@
 {
-  "dataset_version": "0.1",
+  "dataset_version": "0.2",
   "synthetic": true,
-  "case_count": 30,
+  "case_count": 33,
   "cases": [
     {
       "case_id": "DEV-001",
@@ -332,6 +332,39 @@
       "gold": "gold/dev/DEV-030.json",
       "transaction_rows": 3,
       "notes": 2
+    },
+    {
+      "case_id": "DEV-031",
+      "family_id": "DEV-031",
+      "title": "Branch cash deposits followed by a new supplier wire",
+      "stratum": "bank_review_examples",
+      "split": "dev",
+      "input": "cases/dev/DEV-031",
+      "gold": "gold/dev/DEV-031.json",
+      "transaction_rows": 4,
+      "notes": 1
+    },
+    {
+      "case_id": "DEV-032",
+      "family_id": "DEV-032",
+      "title": "Employee credential linked to a manual adjustment",
+      "stratum": "bank_review_examples",
+      "split": "dev",
+      "input": "cases/dev/DEV-032",
+      "gold": "gold/dev/DEV-032.json",
+      "transaction_rows": 1,
+      "notes": 1
+    },
+    {
+      "case_id": "DEV-033",
+      "family_id": "DEV-033",
+      "title": "Attempted wire following a payment-instruction change",
+      "stratum": "bank_review_examples",
+      "split": "dev",
+      "input": "cases/dev/DEV-033",
+      "gold": "gold/dev/DEV-033.json",
+      "transaction_rows": 1,
+      "notes": 1
     }
   ]
 }

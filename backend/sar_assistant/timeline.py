@@ -35,6 +35,9 @@ class TimelineEntry:
     related_transaction_id: str
     in_totals: bool
     order_uncertain: bool
+    instrument: str = ""
+    channel: str = ""
+    location: str = ""
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -63,5 +66,8 @@ def build_timeline(case: Case) -> List[TimelineEntry]:
             related_transaction_id=tx.related_transaction_id or "",
             in_totals=tx.status == "completed" and tx.transaction_id not in reversed_ids,
             order_uncertain=tx.timestamp[:10] in uncertain_days,
+            instrument=tx.instrument,
+            channel=tx.channel,
+            location=tx.location,
         ))
     return entries

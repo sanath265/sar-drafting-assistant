@@ -12,6 +12,7 @@ export interface TimelineEntry {
   position: number; source_id: string; date: string; timestamp: string; precision: string
   direction: string; amount: string; currency: string; counterparty: string; status: string
   status_label: string; related_transaction_id: string; in_totals: boolean; order_uncertain: boolean
+  instrument?: string; channel?: string; location?: string
 }
 export interface Claim {
   claim_id: string; section: string; text: string; claim_type: string; evidence_ids: string[]
@@ -24,6 +25,7 @@ export interface Draft {
   repaired: boolean; fallback: boolean; errors: string[]; latency_s: number; llm_calls: number
   status_counts: Record<Status, number>; parent_version: number | null; reviewer: string; label: string
   versions?: number[]
+  narrative_paragraphs: { heading: string; claim_ids: string[] }[]
 }
 export interface CaseSummary { case_id: string; title: string; stratum: string }
 export interface CaseDetail {
@@ -91,13 +93,24 @@ export const api = {
 }
 
 export const SECTION_TITLES: Record<string, string> = {
-  reason_for_review: "Documented reason for review",
-  customer_profile: "Relevant customer profile",
-  chronological_activity: "Chronological activity",
-  recorded_actions: "Observations and actions recorded in notes",
-  unresolved_information: "Unresolved information and conflicts",
+  reason_for_review: "Reason for review",
+  customer_profile: "Customer and account",
+  chronological_activity: "Transaction activity",
+  activity_totals: "Completed activity totals",
+  recorded_actions: "Investigator observations and actions",
+  review_conclusion: "Documented outcome or follow-up",
+  unresolved_information: "Open questions and conflicts",
   narrative: "Narrative",
 }
+
+export const DRAFT_METHODS: Record<string, { name: string; description: string }> = {
+  B0: { name: "Rules-based template", description: "Builds a draft from case records and calculated totals using fixed rules. Runs without a language model." },
+  B1: { name: "AI with full case", description: "Gives the language model all case source records and asks it to write a cited draft." },
+  B2: { name: "AI with evidence search", description: "Searches the selected case and gives the language model the most relevant records. This is basic retrieval-augmented generation (RAG)." },
+  P: { name: "AI with evidence checks", description: "Combines structured case facts, calculated totals and relevant notes. Checks individual statements and citations, tries one repair when needed, and can fall back to the template." },
+}
+
+export const methodName = (code: string) => DRAFT_METHODS[code]?.name ?? code
 
 export const pct = (v: number | null | undefined) => (v == null ? "n/a" : `${Math.round(v * 100)}%`)
 export const money = (currency: string, amount: string) =>

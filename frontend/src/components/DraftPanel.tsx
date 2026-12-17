@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import type { Claim, Draft, GoldComparison, SavedDraft, TimelineEntry } from "@/lib/api"
-import { SECTION_TITLES, api } from "@/lib/api"
+import { DRAFT_METHODS, SECTION_TITLES, api, methodName } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -20,10 +20,11 @@ interface Props {
   focus: string[]
   onFocus: (ids: string[]) => void
   timeline: TimelineEntry[]
+  llmConfigured: boolean
 }
 
-export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props) {
-  const [system, setSystem] = useState("P")
+export function DraftPanel({ caseId, systems, focus, onFocus, timeline, llmConfigured }: Props) {
+  const [system, setSystem] = useState(llmConfigured ? "P" : "B0")
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saved, setSaved] = useState<SavedDraft[]>([])
   const [busy, setBusy] = useState(false)
@@ -31,21 +32,26 @@ export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props)
   const [selected, setSelected] = useState<Claim | null>(null)
   const [gold, setGold] = useState<GoldComparison | null>(null)
   const [showGold, setShowGold] = useState(false)
+  const [view, setView] = useState<"narrative" | "review">("narrative")
 
   const refreshSaved = () => api.drafts(caseId).then(setSaved).catch(() => setSaved([]))
 
   useEffect(() => {
-    setDraft(null); setSelected(null); setGold(null); setShowGold(false); setError("")
-    refreshSaved()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let current = true
+    api.drafts(caseId).then((result) => { if (current) setSaved(result) })
+      .catch((e) => { if (current) setError(e.message) })
+    return () => { current = false }
   }, [caseId])
 
   useEffect(() => {
-    setGold(null)
-    if (draft && showGold) api.gold(draft).then((g) => setGold(g.comparison)).catch((e) => setError(e.message))
+    if (!draft || !showGold) return
+    let current = true
+    api.gold(draft).then((g) => { if (current) setGold(g.comparison) })
+      .catch((e) => { if (current) setError(e.message) })
+    return () => { current = false }
   }, [draft, showGold])
 
-  const show = (d: Draft) => { setDraft(d); setSelected(null) }
+  const show = (d: Draft) => { setDraft(d); setSelected(null); setGold(null) }
 
   async function generate() {
     setBusy(true); setError("")
@@ -55,34 +61,38 @@ export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props)
   }
 
   async function openSaved(id: string) {
-    show(await api.draft(caseId, id))
+    try { show(await api.draft(caseId, id)) }
+    catch (e) { setError((e as Error).message) }
   }
 
   async function openVersion(v: string) {
-    if (draft) show(await api.draft(caseId, draft.draft_id, Number(v)))
+    if (!draft) return
+    try { show(await api.draft(caseId, draft.draft_id, Number(v))) }
+    catch (e) { setError((e as Error).message) }
   }
 
-  const systemItems = Object.entries(systems).map(([k, v]) => ({ value: k, label: `${k} · ${v}` }))
-  const savedItems = saved.map((s) => ({ value: s.draft_id, label: `${s.system} · ${s.created_at.replace("T", " ").slice(0, 16)} · v${s.versions.at(-1)}` }))
+  const systemItems = Object.keys(systems).map((code) => ({ value: code, label: methodName(code) }))
+  const savedItems = saved.map((s) => ({ value: s.draft_id, label: `${methodName(s.system)} · ${s.created_at.replace("T", " ").slice(0, 16)} · v${s.versions.at(-1)}` }))
 
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader>
           <CardTitle>Generate a draft</CardTitle>
-          <CardDescription>Pick a system, generate, then review each claim against its evidence.</CardDescription>
+          <CardDescription>{DRAFT_METHODS[system]?.description}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-2">
           <Select items={systemItems} value={system} onValueChange={(v) => v && setSystem(v as string)}>
-            <SelectTrigger className="w-80"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Drafting method" className="w-full sm:w-64"><SelectValue /></SelectTrigger>
             <SelectContent>{systemItems.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}</SelectContent>
           </Select>
-          <Button onClick={generate} disabled={busy}>
+          <Button onClick={generate} disabled={busy || (system !== "B0" && !llmConfigured)}>
             {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate
           </Button>
+          {system !== "B0" && !llmConfigured && <p className="text-sm text-muted-foreground">This method requires a configured language model.</p>}
           {saved.length > 0 && (
             <Select items={savedItems} value={draft?.draft_id ?? null} onValueChange={(v) => v && openSaved(v as string)}>
-              <SelectTrigger className="w-72"><SelectValue placeholder={`Saved drafts (${saved.length})`} /></SelectTrigger>
+              <SelectTrigger aria-label="Saved drafts" className="w-full sm:w-72"><SelectValue placeholder={`Saved drafts (${saved.length})`} /></SelectTrigger>
               <SelectContent>{savedItems.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}</SelectContent>
             </Select>
           )}
@@ -98,7 +108,7 @@ export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props)
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2">
-                  Draft {draft.system} <Badge variant="secondary">v{draft.version}</Badge>
+                  {methodName(draft.system)} <Badge variant="secondary">v{draft.version}</Badge>
                   {draft.repaired && <Badge variant="outline">repaired once</Badge>}
                   {draft.fallback && <Badge variant="destructive">template fallback</Badge>}
                 </CardTitle>
@@ -124,12 +134,22 @@ export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props)
                 {draft.omitted_evidence.length > 0 && <div>Not in packet: {draft.omitted_evidence.join(", ")}</div>}
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-1">
-              <ClaimList claims={draft.claims} selected={selected} focus={focus}
-                onSelect={(c) => { setSelected(c); onFocus(c.evidence_ids) }} />
-              {selected && (
-                <ClaimEditor key={`${draft.version}-${selected.claim_id}`} claim={selected} draft={draft}
-                  onSaved={(d) => { show(d); refreshSaved() }} />
+            <CardContent className="space-y-3">
+              <div className="flex gap-2 border-b pb-2" aria-label="Draft view" role="group">
+                <Button size="sm" variant={view === "narrative" ? "secondary" : "ghost"}
+                  aria-pressed={view === "narrative"} onClick={() => setView("narrative")}>SAR narrative</Button>
+                <Button size="sm" variant={view === "review" ? "secondary" : "ghost"}
+                  aria-pressed={view === "review"} onClick={() => setView("review")}>Review claims</Button>
+              </div>
+              {view === "narrative" ? <Narrative draft={draft} focus={focus} onFocus={onFocus} /> : (
+                <>
+                  <ClaimList claims={draft.claims} selected={selected} focus={focus}
+                    onSelect={(c) => { setSelected(c); onFocus(c.evidence_ids) }} />
+                  {selected && (
+                    <ClaimEditor key={`${draft.version}-${selected.claim_id}`} claim={selected} draft={draft}
+                      onSaved={(d) => { show(d); refreshSaved() }} />
+                  )}
+                </>
               )}
               <p className="pt-3 text-xs text-muted-foreground italic">{draft.label}</p>
             </CardContent>
@@ -145,7 +165,7 @@ export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props)
 
       {timeline.length > 0 && (
         <Card>
-          <CardHeader><CardTitle>Transaction timeline</CardTitle><CardDescription>Every row with its status; greyed rows are excluded from totals.</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Transaction timeline</CardTitle><CardDescription>Each ledger row includes its posting status and whether it contributes to completed totals.</CardDescription></CardHeader>
           <CardContent><Timeline rows={timeline} /></CardContent>
         </Card>
       )}
@@ -153,17 +173,50 @@ export function DraftPanel({ caseId, systems, focus, onFocus, timeline }: Props)
   )
 }
 
+function Narrative({ draft, focus, onFocus }: { draft: Draft; focus: string[]; onFocus: (ids: string[]) => void }) {
+  const byId = new Map(draft.claims.map((claim) => [claim.claim_id, claim]))
+  if (!draft.narrative_paragraphs.length) return <Empty>No narrative statements are available. Open Review claims to see review questions and rejected statements.</Empty>
+
+  return (
+    <div className="max-w-[78ch] space-y-4 py-1 text-sm leading-relaxed">
+      {draft.narrative_paragraphs.map(({ heading, claim_ids }) => (
+        <div key={claim_ids[0]}>
+          {heading && <h3 className="mb-1 font-semibold">{heading}</h3>}
+          <p>
+            {claim_ids.map((id) => {
+              const claim = byId.get(id)
+              if (!claim) return null
+              const cited = claim.evidence_ids.length > 0
+              return <span key={id}>
+                {claim.text}{" "}
+                {cited && (
+                  <button type="button" onClick={() => onFocus(claim.evidence_ids)}
+                    aria-label={`Show evidence for ${id}: ${claim.evidence_ids.join(", ")}`}
+                    className={cn("rounded-sm px-0.5 text-xs font-medium text-primary underline-offset-2 hover:underline",
+                      claim.evidence_ids.some((source) => focus.includes(source)) && "bg-amber-100")}>
+                    [{claim.evidence_ids.join(", ")}]
+                  </button>
+                )}
+                {claim.status !== "supported" && <span className="ms-1"><StatusBadge status={claim.status} /></span>}{" "}
+              </span>
+            })}
+          </p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function ClaimList({ claims, selected, focus, onSelect, compact }: {
   claims: Claim[]; selected?: Claim | null; focus: string[]; onSelect: (c: Claim) => void; compact?: boolean
 }) {
-  let section = ""
   return (
     <div className="space-y-1.5">
-      {claims.map((c) => {
-        const header = c.section !== section ? (section = c.section) : null
+      {claims.map((c, index) => {
+        const header = c.section !== claims[index - 1]?.section ? c.section : null
         return (
           <div key={c.claim_id}>
-            {header && !compact && <SectionLabel>{SECTION_TITLES[header] ?? header}</SectionLabel>}
+            {header && !compact && <SectionLabel>{SECTION_TITLES[header] ?? header.replace("narrative_", "Paragraph ")}</SectionLabel>}
             <button
               type="button"
               onClick={() => onSelect(c)}

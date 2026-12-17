@@ -1,0 +1,5 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id,instrument,channel,location
+TX001,2026-03-11T15:10:00Z,second,in,2350.00,USD,Account owner,completed,,cash deposit,branch teller,"Tacoma, WA"
+TX002,2026-03-12T18:35:00Z,second,in,2450.00,USD,Account owner,completed,,cash deposit,branch teller,"Federal Way, WA"
+TX003,2026-03-14T17:25:00Z,second,in,1700.00,USD,Account owner,completed,,cash deposit,branch teller,"Tacoma, WA"
+TX004,2026-03-15T16:20:00Z,second,out,5400.00,USD,Harbour Fixture Components,completed,,wire transfer,online banking,Canada

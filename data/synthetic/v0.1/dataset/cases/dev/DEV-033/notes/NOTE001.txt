@@ -1,0 +1,1 @@
+The freight provider reported during a callback using its existing contact number that it had not changed its bank details. The investigator requested the messaging and session records to identify who submitted the replacement instructions.

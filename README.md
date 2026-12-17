@@ -72,7 +72,7 @@ If the default model is unavailable, this lists the models your key can use; put
 .venv/bin/python scripts/build_index.py
 ```
 
-Indexes the 30 development cases (203 evidence chunks) into `.chroma/`. Gold annotations are never indexed.
+Indexes the 33 development cases into `.chroma/`. Rebuild an existing index to include the new bank investigation examples. Gold annotations are excluded from retrieval.
 
 ### 4. Start the web app
 
@@ -116,7 +116,7 @@ Terminal alternatives:
 .venv/bin/python -m pytest -q
 ```
 
-103 tests cover the totals against every gold aggregate, timeline and gap rules, adversarial fixtures (invented IDs, other-case citations, wrong amounts and dates, crime assertions, unattributed notes, malformed output, prompt injection), repair and fallback, review versioning and export.
+The suite covers totals against every reference aggregate, timeline and gap rules, adversarial cases, claim validation, paragraph rendering, versioned review and export.
 
 ### 6. Run the evaluation
 
@@ -142,7 +142,7 @@ See the [hands-on testing guide](docs/TESTING_GUIDE.md) for a case-by-case check
 ```
 backend/sar_assistant/   pipeline, validation, review store, web API; static/dist holds the built UI
 frontend/                React + TypeScript + Tailwind + shadcn/ui source for the UI
-data/synthetic/v0.1/     30 synthetic development cases and gold annotations
+data/synthetic/v0.1/     v0.2 dataset, 33 development cases and gold annotations
 evaluation/run_eval.py   evaluation runner (results in evaluation/runs/, git-ignored)
 scripts/                 index, serve, draft, ask and key-check commands
 tests/                   pytest suite

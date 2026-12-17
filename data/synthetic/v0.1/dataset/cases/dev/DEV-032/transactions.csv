@@ -1,0 +1,2 @@
+transaction_id,timestamp,timestamp_precision,direction,amount,currency,counterparty,status,related_transaction_id,instrument,channel,location
+TX001,2026-03-18T19:08:00Z,second,out,320.00,USD,Employee-linked payee,completed,,manual adjustment,branch operations console,"Portland, OR"

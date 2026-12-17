@@ -20,4 +20,6 @@
 | D016 | Decided 2026-12-02 | First real LLM provider: Groq (OpenAI-compatible API, `LLM_PROVIDER=groq`, `GROQ_API_KEY`), default model `llama-3.3-70b-versatile`, overridable with `LLM_MODEL`. Settles the provider part of D008; the model choice still follows the pilot. |
 | D017 | Decided 2026-12-02 | Review UI rebuilt as React + TypeScript + Tailwind + shadcn/ui (Vite) in `frontend/`, served by FastAPI from `backend/sar_assistant/static/dist`; the build output is committed so running the app needs no Node (the original single-file UI stays at `/legacy`). Added a multi-system compare view (2-4 systems, reuses saved drafts from the current model) and an evaluation-only answer-key panel; gold files remain outside drafting and retrieval. Supersedes the frontend part of D004. |
 
+| D018 | Decided 2026-12-16 | Use FinCEN and FFIEC public examples for prose paragraphs with sentence-level evidence and a claim review view. Dataset v0.2 adds optional banking fields and three bank investigation examples to the development split. A new index build is required to retrieve the new records. |
+
 Update this log when an assumption becomes a confirmed decision. Preserve the reason and date of substantive scope changes.

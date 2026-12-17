@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "synthetic": true,
   "case_id": "DEV-001",
   "alert": {
@@ -11,7 +11,9 @@
     "documented_activity": "Receives occasional class fees"
   },
   "account": {
-    "account_id": "DEV-001-A01"
+    "account_id": "DEV-001-A01",
+    "product": "small-business checking",
+    "opened": "2024-09-12"
   },
   "source_registry": {
     "ALERT001": {
@@ -39,6 +41,10 @@
       "author_role": "Investigator",
       "timestamp": "2026-03-06T12:00:00Z",
       "timestamp_precision": "second"
+    },
+    "ACCOUNT001": {
+      "file": "case.json",
+      "json_pointer": "/account"
     }
   }
 }

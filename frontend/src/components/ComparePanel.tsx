@@ -2,7 +2,7 @@
 // (answer-key fact, total, question, conflict, evidence source), one column per
 // system. An empty "missing" cell shows where a system has nothing for that row.
 import { GitCompareArrows, Loader2 } from "lucide-react"
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Fragment, useMemo, useState, type ReactNode } from "react"
 
 import { Empty, IdChip, StatusBadge } from "@/components/bits"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import type { Claim, CompareResult, Evidence } from "@/lib/api"
-import { api, money, pct } from "@/lib/api"
+import { api, methodName, money, pct } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 interface Props { caseId: string; systems: Record<string, string>; evidence: Evidence[] }
@@ -28,8 +28,6 @@ export function ComparePanel({ caseId, systems, evidence }: Props) {
   const [busy, setBusy] = useState(false)
   const [results, setResults] = useState<CompareResult[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  useEffect(() => { setResults([]); setErrors({}) }, [caseId])
 
   const toggle = (s: string, on: boolean) =>
     setPicked((p) => (on ? [...p, s] : p.filter((x) => x !== s)).sort((a, b) => all.indexOf(a) - all.indexOf(b)))
@@ -50,10 +48,9 @@ export function ComparePanel({ caseId, systems, evidence }: Props) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Compare systems on {caseId}</CardTitle>
+          <CardTitle>Compare drafts for {caseId}</CardTitle>
           <CardDescription>
-            Pick 2 to 4 systems. Each row below is one item; a red "missing" cell means that system has nothing for it.
-            Saved drafts from the current model are reused, so comparing again costs no API calls.
+            Choose two to four drafting methods to see which facts, sources and open questions each draft covers.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -63,22 +60,22 @@ export function ComparePanel({ caseId, systems, evidence }: Props) {
           {all.map((s) => (
             <Label key={s} className="flex items-center gap-2 font-normal">
               <Checkbox checked={picked.includes(s)} onCheckedChange={(on) => toggle(s, Boolean(on))} />
-              <span><b>{s}</b> <span className="text-muted-foreground">{systems[s]}</span></span>
+              <span>{methodName(s)}</span>
             </Label>
           ))}
           <Label className="flex items-center gap-2 font-normal text-muted-foreground">
-            <Checkbox checked={regenerate} onCheckedChange={(on) => setRegenerate(Boolean(on))} /> Regenerate (new API calls)
+            <Checkbox checked={regenerate} onCheckedChange={(on) => setRegenerate(Boolean(on))} /> Generate new drafts
           </Label>
           <Button onClick={run} disabled={!valid || busy}>
             {busy ? <Loader2 className="animate-spin" /> : <GitCompareArrows />} Compare
           </Button>
-          {!valid && <span className="text-sm text-amber-800">Choose 2 to 4 systems.</span>}
-          {Object.entries(errors).map(([k, v]) => <div key={k} className="w-full text-sm text-red-700">{k}: {v}</div>)}
+          {!valid && <span className="text-sm text-amber-800">Choose two to four drafting methods.</span>}
+          {Object.entries(errors).map(([k, v]) => <div key={k} className="w-full text-sm text-red-700">{k === "request" ? v : `${methodName(k)}. ${v}`}</div>)}
         </CardContent>
       </Card>
 
-      {busy && results.length === 0 && <Empty>Generating any missing drafts… this can take a few seconds per system.</Empty>}
-      {!busy && results.length === 0 && <Empty>Choose systems and click Compare.</Empty>}
+      {busy && results.length === 0 && <Empty>Preparing drafts…</Empty>}
+      {!busy && results.length === 0 && <Empty>Choose drafting methods and click Compare.</Empty>}
 
       {results.length > 0 && (
         <Card className="overflow-hidden py-0">
@@ -93,7 +90,7 @@ export function ComparePanel({ caseId, systems, evidence }: Props) {
                   <th className="sticky left-0 z-10 bg-background px-3 py-3 text-left font-medium text-muted-foreground">Item</th>
                   {results.map((r) => (
                     <th key={r.system} className="border-l px-3 py-3 text-left align-top">
-                      <div className="font-semibold">{r.system} <span className="font-normal text-muted-foreground">{systems[r.system]}</span></div>
+                      <div className="font-semibold">{methodName(r.system)}</div>
                       <div className="text-xs font-normal text-muted-foreground">
                         {r.draft.model || "no LLM"} · v{r.draft.version} · {r.source}
                       </div>

@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2",
+  "synthetic": true,
+  "case_id": "DEV-031",
+  "alert": {
+    "statement": "Transaction monitoring flagged cash deposits at two branches and a wire to a new supplier."
+  },
+  "customer": {
+    "display_name": "Juniper Fixture Repair",
+    "segment": "Commercial appliance servicing",
+    "documented_activity": "Receives customer payments by invoice, primarily through ACH"
+  },
+  "account": {
+    "account_id": "DEV-031-A01",
+    "product": "business checking",
+    "opened": "2022-10-07"
+  },
+  "observations": {
+    "OBS001": {
+      "statement": "The branch cash deposits differed from the primarily ACH payment activity in the customer profile.",
+      "evidence_ids": [
+        "PROFILE001",
+        "TX001",
+        "TX002",
+        "TX003"
+      ]
+    },
+    "OBS002": {
+      "statement": "The new supplier wire posted after the branch cash deposits.",
+      "evidence_ids": [
+        "TX001",
+        "TX002",
+        "TX003",
+        "TX004"
+      ]
+    }
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "TX002": {
+      "file": "transactions.csv",
+      "transaction_id": "TX002"
+    },
+    "TX003": {
+      "file": "transactions.csv",
+      "transaction_id": "TX003"
+    },
+    "TX004": {
+      "file": "transactions.csv",
+      "transaction_id": "TX004"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-16T12:00:00Z",
+      "timestamp_precision": "second"
+    },
+    "ACCOUNT001": {
+      "file": "case.json",
+      "json_pointer": "/account"
+    },
+    "OBS001": {
+      "file": "case.json",
+      "json_pointer": "/observations/OBS001"
+    },
+    "OBS002": {
+      "file": "case.json",
+      "json_pointer": "/observations/OBS002"
+    }
+  }
+}

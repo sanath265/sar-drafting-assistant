@@ -11,8 +11,12 @@ DATASET = Path(__file__).resolve().parents[1] / "data/synthetic/v0.1/dataset"
 CASE_DIRS = list_case_dirs(DATASET)
 
 
-def test_dev_split_has_30_cases():
-    assert len(CASE_DIRS) == 30
+def test_development_case_ids_match_manifest():
+    manifest = json.loads((DATASET / "manifest.json").read_text())
+    expected = [f"DEV-{number:03d}" for number in range(1, 34)]
+    assert manifest["case_count"] == len(expected)
+    assert sorted(case["case_id"] for case in manifest["cases"]) == expected
+    assert [case_dir.name for case_dir in CASE_DIRS] == expected
 
 
 @pytest.mark.parametrize("case_dir", CASE_DIRS, ids=lambda p: p.name)

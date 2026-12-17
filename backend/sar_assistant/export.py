@@ -7,7 +7,7 @@ from . import DRAFT_LABEL
 from .cases import case_evidence, load_case
 from .config import get_settings
 from .drafting import SYSTEMS, Draft
-from .template import SECTION_TITLES
+from .narrative import is_review_question, narrative_paragraphs
 
 STATUS_MARK = {"supported": "supported", "partially_supported": "PARTIAL",
                "unsupported": "UNSUPPORTED", "contradicted": "CONTRADICTED",
@@ -21,7 +21,7 @@ def _evidence(case_id: str) -> Dict[str, str]:
 
 
 def to_json(draft: Draft) -> dict:
-    data = draft.as_dict()
+    data = draft.as_dict(include_narrative=True)
     data["label"] = DRAFT_LABEL
     data["evidence_appendix"] = _evidence(draft.case_id)
     return data
@@ -41,19 +41,24 @@ def to_markdown(draft: Draft) -> str:
     if draft.fallback or draft.errors:
         out += ["> Generation notes: " + " ".join(draft.errors), ""]
 
-    sections: Dict[str, list] = {}
-    for c in draft.claims:
-        if c.review == "rejected":
-            continue
-        sections.setdefault(c.section, []).append(c)
+    claims = {c.claim_id: c for c in draft.claims if c.review != "rejected"}
+
+    def annotate(c):
+        cite = f" [{', '.join(c.evidence_ids)}]" if c.evidence_ids else " [no citation]"
+        flag = "" if c.status == "supported" else f" _({STATUS_MARK.get(c.status, c.status)})_"
+        review = "" if c.review in ("pending", "accepted") else f" _(review: {c.review})_"
+        return f"{c.text}{cite}{flag}{review}"
+
     out.append("## Narrative")
-    for key, claims in sections.items():
-        out += ["", f"### {SECTION_TITLES.get(key, key.replace('_', ' ').title())}", ""]
-        for c in claims:
-            cite = f" [{', '.join(c.evidence_ids)}]" if c.evidence_ids else " [no citation]"
-            flag = "" if c.status == "supported" else f" _({STATUS_MARK.get(c.status, c.status)})_"
-            review = "" if c.review in ("pending", "accepted") else f" _(review: {c.review})_"
-            out.append(f"- {c.text}{cite}{flag}{review}")
+    for paragraph in narrative_paragraphs(claims.values()):
+        out.append("")
+        if paragraph["heading"]:
+            out += [f"### {paragraph['heading']}", ""]
+        out.append(" ".join(annotate(claims[claim_id]) for claim_id in paragraph["claim_ids"]))
+
+    questions = [annotate(c) for c in claims.values() if is_review_question(c)]
+    if questions:
+        out += ["", "## Draft review questions", "", *(f"- {q}" for q in questions)]
 
     unresolved = [c for c in draft.claims if c.status != "supported" and c.review != "rejected"]
     out += ["", "## Unresolved validation flags", ""]
