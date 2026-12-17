@@ -16,6 +16,7 @@ FIELDS = [
     "transaction_id", "timestamp", "timestamp_precision", "direction", "amount",
     "currency", "counterparty", "status", "related_transaction_id",
 ]
+BANKING_FIELDS = ["instrument", "channel", "location"]
 
 
 def write_json(path, data):
@@ -121,6 +122,14 @@ def write_case(output, case_id, category, spec):
     for row in rows:
         tx_id = row["transaction_id"]
         registry[tx_id] = {"file": "transactions.csv", "transaction_id": tx_id}
+    tx_details = spec.get("transaction_details", {})
+    if set(tx_details).difference(row["transaction_id"] for row in rows):
+        raise ValueError(f"{case_id}: transaction details reference an unknown row")
+    for row in rows:
+        details = tx_details.get(row["transaction_id"], {})
+        if set(details).difference(BANKING_FIELDS):
+            raise ValueError(f"{case_id}: unknown banking fields in {row['transaction_id']}")
+        row.update(details)
     for index, (day, author, body) in enumerate(spec["notes"], 1):
         note_id = f"NOTE{index:03d}"
         when, precision = timestamp(day)
@@ -133,17 +142,29 @@ def write_case(output, case_id, category, spec):
         }
 
     name, segment, expected = spec["profile"]
+    account = {"account_id": f"{case_id}-A01", **spec.get("account", {})}
+    if "account" in spec:
+        registry["ACCOUNT001"] = {"file": "case.json", "json_pointer": "/account"}
+    observations = {}
+    for number, (refs, statement) in enumerate(spec.get("observations", []), 1):
+        source_id = f"OBS{number:03d}"
+        ids = refs.split(",")
+        if set(ids).difference(registry) or any(ref.startswith("OBS") for ref in ids):
+            raise ValueError(f"{case_id}: invalid observation sources: {refs}")
+        observations[source_id] = {"statement": statement, "evidence_ids": ids}
+        registry[source_id] = {"file": "case.json", "json_pointer": f"/observations/{source_id}"}
     write_json(case_dir / "case.json", {
-        "schema_version": "0.1",
+        "schema_version": "0.2" if tx_details or observations or "account" in spec else "0.1",
         "synthetic": True,
         "case_id": case_id,
-        "alert": {"statement": spec["alert"]},
+        "alert": {"statement": spec["alert"], **spec.get("alert_details", {})},
         "customer": {"display_name": name, "segment": segment, "documented_activity": expected},
-        "account": {"account_id": f"{case_id}-A01"},
+        "account": account,
+        **({"observations": observations} if observations else {}),
         "source_registry": registry,
     })
     with (case_dir / "transactions.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, FIELDS, lineterminator="\n")
+        writer = csv.DictWriter(handle, FIELDS + (BANKING_FIELDS if tx_details else []), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -187,7 +208,7 @@ def main():
             case_ids.add(case_id)
             manifest.append(write_case(args.output, case_id, category, spec))
     write_json(args.output / "manifest.json", {
-        "dataset_version": "0.1", "synthetic": True,
+        "dataset_version": "0.2", "synthetic": True,
         "case_count": len(manifest), "cases": manifest,
     })
     print(f"Wrote {len(manifest)} development cases to {args.output}")

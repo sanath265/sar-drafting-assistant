@@ -73,6 +73,35 @@ def test_export_keeps_label_and_flags(mock_llm, drafts_dir):
     assert export.to_json(d)["label"].startswith("Human-review draft")
 
 
+@pytest.mark.parametrize("system", ["B0", "B1", "B2", "P"])
+def test_bank_narrative_paragraphs_use_case_evidence(mock_llm, system):
+    draft = generate_draft("DEV-031", system)
+    paragraphs = draft.as_dict(include_narrative=True)["narrative_paragraphs"]
+    assert len(paragraphs) >= 2
+    assert all(source in draft.packet_ids for claim in draft.claims for source in claim.evidence_ids)
+    if system in ("B0", "P"):
+        observation = next(claim for claim in draft.claims if "OBS001" in claim.evidence_ids)
+        assert {"OBS001", "PROFILE001", "TX001", "TX002", "TX003"} <= set(observation.evidence_ids)
+        assert observation.status == "supported"
+    assert draft.timeline[0]["location"] == "Tacoma, WA"
+
+
+def test_narrative_uses_current_review_version_and_retains_questions(drafts_dir):
+    draft = review.save(generate_draft("DEV-033", "B0"))
+    attempt = next(c for c in draft.claims if "did not post" in c.text)
+    text = export.to_markdown(draft)
+    narrative, questions = text.split("## Narrative", 1)[1].split("## Draft review questions", 1)
+    assert attempt.text in narrative
+    assert f"- {attempt.text}" not in narrative
+    assert "Who" in questions or "identify" in questions
+    assert draft.calculations == []
+    revised = review.apply_review(draft.case_id, draft.draft_id, 1,
+                                  [{"claim_id": attempt.claim_id, "decision": "rejected"}])
+    assert all(attempt.claim_id not in p["claim_ids"]
+               for p in revised.as_dict(include_narrative=True)["narrative_paragraphs"])
+    assert attempt.text in export.to_markdown(review.load(draft.case_id, draft.draft_id, 1))
+
+
 def test_review_rejects_path_traversal(drafts_dir):
     with pytest.raises(review.ReviewError):
         review.load("..", "x")

@@ -1,0 +1,56 @@
+{
+  "schema_version": "0.2",
+  "synthetic": true,
+  "case_id": "DEV-032",
+  "alert": {
+    "statement": "An internal control review flagged a manual adjustment to a payee outside the merchant's approved refund list."
+  },
+  "customer": {
+    "display_name": "North Meadow Fixture Supply",
+    "segment": "Office supply retailer",
+    "documented_activity": "Receives retail card settlements and occasionally requests documented merchant refunds"
+  },
+  "account": {
+    "account_id": "DEV-032-A01",
+    "product": "merchant settlement account",
+    "opened": "2023-02-16"
+  },
+  "observations": {
+    "OBS001": {
+      "statement": "The approval log associated the adjustment with an employee credential and the payee appeared in the employee relationship register.",
+      "evidence_ids": [
+        "ALERT001",
+        "TX001",
+        "NOTE001"
+      ]
+    }
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Operations specialist",
+      "timestamp": "2026-03-19T12:00:00Z",
+      "timestamp_precision": "second"
+    },
+    "ACCOUNT001": {
+      "file": "case.json",
+      "json_pointer": "/account"
+    },
+    "OBS001": {
+      "file": "case.json",
+      "json_pointer": "/observations/OBS001"
+    }
+  }
+}

@@ -35,7 +35,7 @@ To confirm the key works: `.venv/bin/python scripts/check_llm.py`
 .venv/bin/python scripts/build_index.py
 ```
 
-Embeds the 30 development cases (203 evidence chunks) into a local Chroma database in `.chroma/` with the all-MiniLM-L6-v2 ONNX model (about 80 MB, downloaded once to `~/.cache/chroma`). Gold annotations are never indexed.
+Embeds the 33 development cases into a local Chroma database in `.chroma/` with the all-MiniLM-L6-v2 ONNX model (about 80 MB, downloaded once to `~/.cache/chroma`). Run this again after updating to dataset v0.2. Gold annotations are excluded from retrieval.
 
 ## 4. Use the web app
 
@@ -72,7 +72,7 @@ Runs every configured system on every development case and writes `case_results.
 .venv/bin/python -m pytest -q
 ```
 
-103 tests: totals reproduce every gold aggregate, timeline/gap/conflict rules, the adversarial fixtures from plan §15 (invented ID, other-case citation, wrong amount and date, crime assertion, filing recommendation, unattributed note, malformed output, embedded instruction, distractor notes), repair and fallback, review versioning and stale-decision invalidation, export labels and path-traversal rejection.
+Tests cover reference totals, timeline and gap rules, adversarial fixtures, paragraph rendering, claim validation, review versioning and export.
 
 ## When the API key arrives
 

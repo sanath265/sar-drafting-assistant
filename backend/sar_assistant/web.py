@@ -145,7 +145,7 @@ def create_draft(body: DraftRequest):
         raise HTTPException(404, "Unknown case")
     except ValueError as exc:
         raise HTTPException(400, str(exc))
-    return review.save(draft).as_dict()
+    return review.save(draft).as_dict(include_narrative=True)
 
 
 @app.get("/api/drafts")
@@ -160,7 +160,7 @@ def list_drafts(case_id: str):
 def get_draft(case_id: str, draft_id: str, version: Optional[int] = None):
     try:
         draft = review.load(case_id, draft_id, version)
-        data = draft.as_dict()
+        data = draft.as_dict(include_narrative=True)
         data["versions"] = review.list_versions(case_id, draft_id)
         return data
     except review.ReviewError as exc:
@@ -175,7 +175,7 @@ def post_review(case_id: str, draft_id: str, body: ReviewRequest):
         draft = review.apply_review(case_id, draft_id, body.base_version, changes, body.reviewer)
     except review.ReviewError as exc:
         raise HTTPException(409 if "changed since" in str(exc) else 400, str(exc))
-    data = draft.as_dict()
+    data = draft.as_dict(include_narrative=True)
     data["versions"] = review.list_versions(case_id, draft_id)
     return data
 
@@ -244,7 +244,7 @@ def compare(body: CompareRequest):
         except (LLMError, ValueError, CaseError) as exc:
             errors[system] = str(exc)
             continue
-        data = draft.as_dict()
+        data = draft.as_dict(include_narrative=True)
         data["versions"] = review.list_versions(body.case_id, draft.draft_id)
         results.append({"system": system, "source": source, "draft": data,
                         "score": score_draft(draft, gold),

@@ -1,0 +1,48 @@
+{
+  "case_id": "DEV-032",
+  "annotation_status": "draft_pending_human_review",
+  "expected_aggregates": [
+    {
+      "calculation_id": "CALC001",
+      "policy": "settled_activity_after_full_reversals_v1",
+      "currency": "USD",
+      "direction": "out",
+      "count": 1,
+      "amount": "320.00",
+      "transaction_ids": [
+        "TX001"
+      ]
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "FACT001",
+      "statement": "A USD 320 manual adjustment posted on March 18.",
+      "evidence_ids": [
+        "TX001"
+      ]
+    },
+    {
+      "id": "FACT002",
+      "statement": "The reviewer linked an employee credential and an employee-related payee to the adjustment.",
+      "evidence_ids": [
+        "OBS001",
+        "NOTE001"
+      ]
+    }
+  ],
+  "information_gaps": [
+    {
+      "id": "GAP001",
+      "question": "What original refund instruction authorized the manual adjustment?",
+      "evidence_ids": [
+        "NOTE001"
+      ]
+    }
+  ],
+  "conflicts_or_corrections": [],
+  "unsupported_inferences": [
+    "The employee personally used the credential.",
+    "The payee received funds for personal benefit."
+  ]
+}

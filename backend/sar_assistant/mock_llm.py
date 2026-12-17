@@ -12,6 +12,7 @@ crime assertion, unattributed note) and exercise validation and repair.
 import json
 import os
 import re
+from itertools import groupby
 
 from .packet import extract_packet_json
 from .template import build_claims
@@ -76,8 +77,9 @@ def respond(system: str, user: str) -> str:
         text = c["text"]
         if c["evidence_ids"]:
             cite = f" [{', '.join(c['evidence_ids'])}]"
-            text = (text + cite) if text.endswith('"') else text.rstrip(".") + cite + "."
-        sentences.append(text)
+            text += cite
+        sentences.append((c["section"], text))
     if task == "answer":
-        sentences = sentences[:8]
-    return " ".join(sentences)
+        return " ".join(text for _, text in sentences[:8])
+    return "\n\n".join(" ".join(text for _, text in group)
+                       for _, group in groupby(sentences, key=lambda sentence: sentence[0]))

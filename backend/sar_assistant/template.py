@@ -7,11 +7,13 @@ from decimal import Decimal
 from typing import Dict, List
 
 SECTIONS = [
-    ("reason_for_review", "Documented reason for review"),
-    ("customer_profile", "Relevant customer profile"),
-    ("chronological_activity", "Chronological activity"),
-    ("recorded_actions", "Observations and actions recorded in notes"),
-    ("unresolved_information", "Unresolved information and conflicts"),
+    ("reason_for_review", "Reason for review"),
+    ("customer_profile", "Customer and account"),
+    ("chronological_activity", "Transaction activity"),
+    ("activity_totals", "Completed activity totals"),
+    ("recorded_actions", "Investigator observations and actions"),
+    ("review_conclusion", "Documented outcome or follow-up"),
+    ("unresolved_information", "Open questions and conflicts"),
 ]
 SECTION_TITLES = dict(SECTIONS)
 
@@ -26,13 +28,17 @@ def _tx_sentence(t: Dict) -> str:
              if t["counterparty"] else "with no counterparty recorded")
     when = t["date"] + (" (date only; time not recorded)" if t["precision"] == "date" else "")
     money = _money(t["currency"], t["amount"])
+    instrument = t.get("instrument") or "transaction"
+    channel = f" via {t['channel']}" if t.get("channel") else ""
+    location = f" ({t['location']})" if t.get("location") else ""
+    route = f"{channel}{location}"
     status = t["status"]
     if status == "completed":
-        return f"On {when}, a completed {direction} transaction of {money} {party} was recorded."
+        return f"On {when}, the ledger recorded a completed {direction} {instrument} of {money} {party}{route}."
     if status == "attempted":
-        return f"On {when}, an attempted {direction} transaction of {money} {party} was recorded; it did not post."
+        return f"On {when}, an attempted {direction} {instrument} of {money} {party}{route} did not post."
     if status == "cancelled":
-        return f"On {when}, a cancelled {direction} transaction of {money} {party} was recorded."
+        return f"On {when}, the ledger recorded a cancelled {direction} {instrument} of {money} {party}{route}."
     if status == "duplicate":
         return (f"On {when}, a row for {money} {party} is marked as a duplicate of "
                 f"{t['related_transaction_id']} and is excluded from totals.")
@@ -59,20 +65,35 @@ def build_claims(packet: Dict) -> List[Dict]:
                     else f"The alert records: {statement}.")
             add("reason_for_review", text, "attributed_observation", [eid])
         if e["type"] == "profile":
-            add("customer_profile", f"The customer profile lists {e['text'].split(':', 1)[1].strip()}.",
-                "context", [eid])
+            profile = e["text"].removeprefix("Customer profile: ").split("; ")
+            if len(profile) == 3 and all(": " in field for field in profile) and profile[2].startswith("documented activity: "):
+                name, segment, expected = (field.split(": ", 1)[1] for field in profile)
+                add("customer_profile", f"The customer profile identifies {name} ({segment}).", "context", [eid])
+                add("customer_profile", f"The profile describes expected activity as follows: {expected.rstrip('.')}.",
+                    "context", [eid])
+            else:
+                add("customer_profile", f"The customer profile lists {e['text'].split(':', 1)[1].strip()}.",
+                    "context", [eid])
+        if e["type"] == "account":
+            account = e["text"].removeprefix("Account: ").split("; ")
+            add("customer_profile", f"The account record lists {', '.join(account)}.", "context", [eid])
 
     for t in packet.get("timeline", []):
         if t["source_id"] in ev:
             add("chronological_activity", _tx_sentence(t), "fact", [t["source_id"]])
     for c in packet.get("calculations", []):
         label = "incoming" if c["direction"] == "in" else "outgoing"
-        add("chronological_activity",
+        add("activity_totals",
             f"Completed {label} activity in {c['currency']} totals {_money(c['currency'], c['amount'])} "
-            f"across {c['count']} transaction(s).", "calculation",
+            f"across {c['count']} {'transaction' if c['count'] == 1 else 'transactions'}.", "calculation",
             [c["calculation_id"]] + c["transaction_ids"])
 
     for eid, e in ev.items():
+        if e["type"] == "observation":
+            body = e["text"].removeprefix("Investigator observation: ").removesuffix(".")
+            refs = [ref for ref in e.get("evidence_ids", "").split(", ") if ref in ev]
+            add("recorded_actions", f"The investigator observed: {body}.",
+                "attributed_observation", [eid] + refs)
         if e["type"] != "note" or eid in injected:
             continue
         role = e.get("author_role", "author")

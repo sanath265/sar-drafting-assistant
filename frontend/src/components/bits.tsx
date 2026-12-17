@@ -23,14 +23,16 @@ export function StatusBadge({ status }: { status: Status }) {
 }
 
 export function IdChip({ id, active, onClick }: { id: string; active?: boolean; onClick?: () => void }) {
+  const className = cn(
+    "inline-block rounded-md border px-1.5 py-0.5 font-mono text-[11px] transition-colors",
+    active ? "border-primary bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+  )
+  if (!onClick) return <span className={className}>{id}</span>
   return (
     <button
       type="button"
       onClick={onClick}
-      className={cn(
-        "rounded-md border px-1.5 py-0.5 font-mono text-[11px] transition-colors",
-        active ? "border-primary bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70",
-      )}
+      className={cn(className, "hover:underline")}
     >
       {id}
     </button>
@@ -61,12 +63,13 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 export function Timeline({ rows }: { rows: TimelineEntry[] }) {
+  const hasBankingDetails = rows.some((r) => r.instrument || r.channel || r.location)
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-xs text-muted-foreground">
-            {["#", "Source", "Date", "Direction", "Amount", "Counterparty", "Status", "In totals"].map((h) => (
+            {["Source", "Date", "Direction", "Amount", "Counterparty", ...(hasBankingDetails ? ["Method and location"] : []), "Status", "In totals"].map((h) => (
               <th key={h} className="px-2 py-1.5 font-medium">{h}</th>
             ))}
           </tr>
@@ -74,7 +77,6 @@ export function Timeline({ rows }: { rows: TimelineEntry[] }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.source_id} className={cn("border-b last:border-0", !r.in_totals && "text-muted-foreground")}>
-              <td className="px-2 py-1.5">{r.position}</td>
               <td className="px-2 py-1.5 font-mono text-xs">{r.source_id}</td>
               <td className="px-2 py-1.5">
                 {r.date}
@@ -83,6 +85,7 @@ export function Timeline({ rows }: { rows: TimelineEntry[] }) {
               <td className="px-2 py-1.5">{r.direction === "in" ? "Incoming" : "Outgoing"}</td>
               <td className="px-2 py-1.5 tabular-nums">{r.currency} {Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               <td className="px-2 py-1.5">{r.counterparty || <span className="text-red-700">missing</span>}</td>
+              {hasBankingDetails && <td className="px-2 py-1.5">{[r.instrument, r.channel, r.location].filter(Boolean).join(" · ") || "Unknown"}</td>}
               <td className="px-2 py-1.5">{r.status_label}</td>
               <td className="px-2 py-1.5">{r.in_totals ? "yes" : "no"}</td>
             </tr>

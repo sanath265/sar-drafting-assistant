@@ -5,7 +5,13 @@
       "title": "Workshop receipts and equipment transfer",
       "profile": ["Fixture Workshop A", "Woodworking studio", "Receives occasional class fees"],
       "alert": "The alert records two incoming credits followed by an outgoing transfer.",
+      "account": {"product": "small-business checking", "opened": "2024-09-12"},
       "tx": ["4|in|4000|Class bookings", "5|in|3500|Group bookings", "6|out|7000|Equipment seller"],
+      "transaction_details": {
+        "TX001": {"instrument": "ACH credit", "channel": "payment processor"},
+        "TX002": {"instrument": "ACH credit", "channel": "payment processor"},
+        "TX003": {"instrument": "wire transfer", "channel": "online banking", "location": "United States"}
+      },
       "notes": [["6","Investigator","I have not confirmed the business purpose of the outgoing transfer. The customer has been asked for a copy of the invoice."]],
       "facts": [["TX003","The USD 7,000 outgoing transfer was recorded on March 6."],["NOTE001","The investigator reported that the business purpose remained unconfirmed and requested the invoice."]],
       "gaps": [["NOTE001","What invoice or other record establishes the purpose of the outgoing transfer?"]],
@@ -334,6 +340,55 @@
       "gaps": [["TX002,NOTE002","What invoice or contract establishes the purpose of the March 11 payment?"]],
       "conflicts": [["NOTE001,NOTE002","The purchaser and bookkeeper gave conflicting descriptions of the same payment."]],
       "exclude": ["The case established the purpose of the transfer."]
+    }
+  ],
+  "bank_review_examples": [
+    {
+      "id": "DEV-031",
+      "title": "Branch cash deposits followed by a new supplier wire",
+      "profile": ["Juniper Fixture Repair", "Commercial appliance servicing", "Receives customer payments by invoice, primarily through ACH"],
+      "account": {"product": "business checking", "opened": "2022-10-07"},
+      "alert": "Transaction monitoring flagged cash deposits at two branches and a wire to a new supplier.",
+      "tx": ["11@15:10|in|2350|Account owner", "12@18:35|in|2450|Account owner", "14@17:25|in|1700|Account owner", "15@16:20|out|5400|Harbour Fixture Components"],
+      "transaction_details": {
+        "TX001": {"instrument": "cash deposit", "channel": "branch teller", "location": "Tacoma, WA"},
+        "TX002": {"instrument": "cash deposit", "channel": "branch teller", "location": "Federal Way, WA"},
+        "TX003": {"instrument": "cash deposit", "channel": "branch teller", "location": "Tacoma, WA"},
+        "TX004": {"instrument": "wire transfer", "channel": "online banking", "location": "Canada"}
+      },
+      "notes": [["16","Investigator","The owner described the cash as customer payments from service calls. The investigator requested cash receipts and a supplier invoice."]],
+      "observations": [["PROFILE001,TX001,TX002,TX003","The branch cash deposits differed from the primarily ACH payment activity in the customer profile."],["TX001,TX002,TX003,TX004","The new supplier wire posted after the branch cash deposits."]],
+      "facts": [["OBS001,PROFILE001,TX001,TX002,TX003","The profile describes primarily ACH receipts, while the three credits were branch cash deposits."],["TX004","The USD 5,400 wire on March 15 was sent to Harbour Fixture Components in Canada."],["NOTE001","The owner attributed the cash to service calls, and supporting records were requested."]],
+      "gaps": [["NOTE001","What cash receipts or supplier invoice substantiate the customer explanation and wire purpose?"]],
+      "exclude": ["The cash deposits funded the supplier wire.", "The deposit amounts establish an intent to evade reporting."]
+    },
+    {
+      "id": "DEV-032",
+      "title": "Employee credential linked to a manual adjustment",
+      "profile": ["North Meadow Fixture Supply", "Office supply retailer", "Receives retail card settlements and occasionally requests documented merchant refunds"],
+      "account": {"product": "merchant settlement account", "opened": "2023-02-16"},
+      "alert": "An internal control review flagged a manual adjustment to a payee outside the merchant's approved refund list.",
+      "tx": ["18@19:08|out|320|Employee-linked payee"],
+      "transaction_details": {"TX001": {"instrument": "manual adjustment", "channel": "branch operations console", "location": "Portland, OR"}},
+      "notes": [["19","Operations specialist","The approval log lists employee credential EMP-FIX-014. The reviewer found the payee in the employee relationship register and requested the source refund instruction."]],
+      "observations": [["ALERT001,TX001,NOTE001","The approval log associated the adjustment with an employee credential and the payee appeared in the employee relationship register."]],
+      "facts": [["TX001","A USD 320 manual adjustment posted on March 18."],["OBS001,NOTE001","The reviewer linked an employee credential and an employee-related payee to the adjustment."]],
+      "gaps": [["NOTE001","What original refund instruction authorized the manual adjustment?"]],
+      "exclude": ["The employee personally used the credential.", "The payee received funds for personal benefit."]
+    },
+    {
+      "id": "DEV-033",
+      "title": "Attempted wire following a payment-instruction change",
+      "profile": ["Cedar Fixture Medical Supply", "Medical equipment wholesaler", "Pays a recurring freight provider to an established domestic account"],
+      "account": {"product": "business checking", "opened": "2021-07-08"},
+      "alert": "A wire to a changed beneficiary account was held for verification before release.",
+      "tx": ["20@20:40|out|28750|Freight provider descriptor|attempted"],
+      "transaction_details": {"TX001": {"instrument": "wire transfer", "channel": "online banking", "location": "United States"}},
+      "notes": [["20@21:15","Investigator","The freight provider reported during a callback using its existing contact number that it had not changed its bank details. The investigator requested the messaging and session records to identify who submitted the replacement instructions."]],
+      "observations": [["PROFILE001,TX001,NOTE001","The destination change differed from the established payment instructions, and the freight provider disputed the change during a callback."]],
+      "facts": [["TX001","The attempted USD 28,750 wire did not post."],["OBS001,NOTE001","The freight provider disputed the changed instructions during a callback."]],
+      "gaps": [["NOTE001","Who submitted the replacement payment instructions?"]],
+      "exclude": ["The beneficiary received the funds.", "The person who submitted the instructions was identified."]
     }
   ]
 }

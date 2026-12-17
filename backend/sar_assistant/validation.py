@@ -170,10 +170,10 @@ class Validator:
                     contradicted = True
                     issues.append(f"Date {MONTHS[month - 1].title()} {day} is not in the cited "
                                   "evidence.")
-            note_only = all(i.startswith("NOTE") for i in valid)
+            investigator_sources_only = all(i.startswith(("NOTE", "OBS")) for i in valid)
             flag = claim.claim_type in FLAG_TYPES
-            if note_only and not flag and not attributed(claim.text):
-                issues.append("Cites only notes but does not attribute the statement to its author.")
+            if investigator_sources_only and not flag and not attributed(claim.text):
+                issues.append("Attribute this note or investigator observation to its source.")
             overlap = _words(claim.text) & set().union(*(_words(self.text.get(i, "")) for i in valid))
             claim_words = _words(claim.text)
             if not flag and claim_words and len(overlap) / len(claim_words) < 0.25:

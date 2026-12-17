@@ -1,0 +1,56 @@
+{
+  "schema_version": "0.2",
+  "synthetic": true,
+  "case_id": "DEV-033",
+  "alert": {
+    "statement": "A wire to a changed beneficiary account was held for verification before release."
+  },
+  "customer": {
+    "display_name": "Cedar Fixture Medical Supply",
+    "segment": "Medical equipment wholesaler",
+    "documented_activity": "Pays a recurring freight provider to an established domestic account"
+  },
+  "account": {
+    "account_id": "DEV-033-A01",
+    "product": "business checking",
+    "opened": "2021-07-08"
+  },
+  "observations": {
+    "OBS001": {
+      "statement": "The destination change differed from the established payment instructions, and the freight provider disputed the change during a callback.",
+      "evidence_ids": [
+        "PROFILE001",
+        "TX001",
+        "NOTE001"
+      ]
+    }
+  },
+  "source_registry": {
+    "ALERT001": {
+      "file": "case.json",
+      "json_pointer": "/alert"
+    },
+    "PROFILE001": {
+      "file": "case.json",
+      "json_pointer": "/customer"
+    },
+    "TX001": {
+      "file": "transactions.csv",
+      "transaction_id": "TX001"
+    },
+    "NOTE001": {
+      "file": "notes/NOTE001.txt",
+      "author_role": "Investigator",
+      "timestamp": "2026-03-20T21:15:00Z",
+      "timestamp_precision": "second"
+    },
+    "ACCOUNT001": {
+      "file": "case.json",
+      "json_pointer": "/account"
+    },
+    "OBS001": {
+      "file": "case.json",
+      "json_pointer": "/observations/OBS001"
+    }
+  }
+}

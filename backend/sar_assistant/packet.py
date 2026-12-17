@@ -46,11 +46,17 @@ class Packet:
         out.update({c.calculation_id: c.describe() for c in self.calculations})
         return out
 
+    def _observation_sources(self, evidence: Evidence) -> str:
+        supplied = self.allowed_ids
+        return ", ".join(source for source in evidence.meta.get("evidence_ids", "").split(", ")
+                         if source in supplied)
+
     def to_json(self) -> dict:
         return {
             "case_id": self.case_id,
-            "evidence": [{"id": e.source_id, "type": e.source_type, "text": e.text,
-                          **({"author_role": e.meta["author_role"]} if "author_role" in e.meta else {})}
+            "evidence": [{"id": e.source_id, "type": e.source_type, "text": e.text, **e.meta,
+                          **({"evidence_ids": self._observation_sources(e)}
+                             if e.source_type == "observation" else {})}
                          for e in self.evidence],
             "calculations": [c.as_dict() | {"text": c.describe()} for c in self.calculations],
             "review_items": [r.as_dict() for r in self.review_items],
@@ -61,7 +67,10 @@ class Packet:
     def render(self) -> str:
         """Human-readable packet plus a machine-readable copy between markers."""
         lines = ["CASE EVIDENCE (cite these IDs):"]
-        lines += [f"[{e.source_id}] ({e.source_type}) {e.text}" for e in self.evidence]
+        for e in self.evidence:
+            sources = self._observation_sources(e) if e.source_type == "observation" else ""
+            lines.append(f"[{e.source_id}] ({e.source_type}) {e.text}" +
+                         (f" Supporting case sources: {sources}." if sources else ""))
         lines.append("\nCOMPUTED TOTALS (deterministic; use these for any sum):")
         lines += [f"[{c.calculation_id}] {c.describe()}" for c in self.calculations] or ["none"]
         lines.append("\nDETECTED REVIEW ITEMS (gaps, conflicts, embedded instructions):")

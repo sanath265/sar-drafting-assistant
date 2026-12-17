@@ -16,27 +16,28 @@ export function CasePanel({ detail, focus, onFocus }: {
 
   // Bring the first highlighted evidence record into view.
   useEffect(() => {
-    if (!focus.length) return
-    root.current?.querySelector(`[data-sid="${CSS.escape(focus[0])}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    if (!focus.length || !root.current?.getClientRects().length) return
+    root.current.querySelector(`[data-sid="${CSS.escape(focus[0])}"]`)?.scrollIntoView({ block: "nearest" })
   }, [focus])
 
   if (!detail) return <div className="p-4 text-sm text-muted-foreground">Loading case…</div>
   return (
     <div ref={root} className="space-y-4 p-4 text-sm">
       <div>
-        <SectionLabel>Deterministic totals</SectionLabel>
+        <SectionLabel>Completed activity by currency</SectionLabel>
         {detail.calculations.length === 0 && <div className="text-muted-foreground">No completed activity.</div>}
         {detail.calculations.map((c) => (
           <div key={c.calculation_id} data-sid={c.calculation_id}
             className={cn("flex items-center justify-between rounded-md px-1 py-1", focus.includes(c.calculation_id) && "bg-amber-100")}>
-            <span><IdChip id={c.calculation_id} active={focus.includes(c.calculation_id)} /> {c.direction === "in" ? "Incoming" : "Outgoing"}</span>
+            <span><IdChip id={c.calculation_id} active={focus.includes(c.calculation_id)}
+              onClick={() => onFocus([c.calculation_id, ...c.transaction_ids])} /> {c.direction === "in" ? "Incoming" : "Outgoing"}</span>
             <span className="font-medium tabular-nums">{money(c.currency, c.amount)}</span>
           </div>
         ))}
       </div>
       <Separator />
       <div>
-        <SectionLabel>Gaps, conflicts and flags</SectionLabel>
+        <SectionLabel>Open questions and conflicts</SectionLabel>
         {detail.review_items.length === 0 && <div className="text-muted-foreground">None detected.</div>}
         {detail.review_items.map((r) => (
           <button key={r.item_id} type="button" onClick={() => onFocus(r.evidence_ids)}
@@ -57,7 +58,14 @@ export function CasePanel({ detail, focus, onFocus }: {
             className={cn("mb-1 rounded-md p-2 transition-colors", focus.includes(e.source_id) ? "bg-amber-100" : "hover:bg-muted/50")}>
             <IdChip id={e.source_id} active={focus.includes(e.source_id)} onClick={() => onFocus([e.source_id])} />{" "}
             <span>{e.text}</span>
-            <div className="text-xs text-muted-foreground">{e.source_type}</div>
+            {e.source_type === "observation" && e.meta?.evidence_ids && (
+              <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                Supporting records
+                {e.meta.evidence_ids.split(", ").map((id) => (
+                  <IdChip key={id} id={id} active={focus.includes(id)} onClick={() => onFocus([id])} />
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </div>
